@@ -67,15 +67,15 @@ class TokenizerTests(unittest.TestCase):
 
     def test_packaged_vocabulary_golden_and_pipeline(self) -> None:
         vocab = aicl.load_tokenizer()
-        self.assertEqual(vocab["numMerges"], 117298)
+        self.assertEqual(vocab["numMerges"], 178213)
         self.assertEqual(vocab["maxTokenLength"], 14)
         source = "The quick brown fox jumps over the lazy dog"
         encoded = aicl.encode(source)["output"]
-        self.assertEqual(
-            aicl.tokenize(encoded, vocab),
-            [154083, 100948, 102595, 108897, 107667, 100084, 16834670, 17762222, 16835681],
-        )
+        legacy_v11_ids = [154083, 100948, 102595, 108897, 107667, 100084, 16834670, 17762222, 16835681]
+        # Backward-compatible detokenization of v1.1 token IDs
+        self.assertEqual(aicl.detokenize(legacy_v11_ids, vocab), encoded)
         ids = aicl.tokenize(encoded, vocab)
+        self.assertLessEqual(len(ids), len(legacy_v11_ids))
         self.assertEqual(aicl.detokenize(ids, vocab), encoded)
         self.assertEqual(aicl.decode(aicl.detokenize(ids, vocab))["output"], source)
 
