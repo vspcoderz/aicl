@@ -84,14 +84,52 @@ uv run python scripts/eval_all.py
 ### As a library
 
 ```python
-from aicl import decode, encode, detokenize, load_tokenizer, tokenize
+from aicl import AICLTokenizer, decode, encode, detokenize, load_tokenizer, tokenize
 
+# High-level tokenizer API (uses C++17 native engine when compiled)
+tok = AICLTokenizer()
+ids = tok.encode("SELECT * FROM users WHERE id = 42")
+assert tok.decode(ids) == "SELECT * FROM users WHERE id = 42"
+batch_ids = tok.encode_batch(["hello world", "SELECT * FROM users"])
+
+# Low-level Stage 1 + Stage 2 API (100% backwards-compatible)
 aicl = encode("SELECT * FROM users WHERE id = 42")
 vocab = load_tokenizer()
 tokens = tokenize(aicl["output"], vocab)
 
 assert decode(aicl["output"])["output"] == "SELECT * FROM users WHERE id = 42"
 assert detokenize(tokens, vocab) == aicl["output"]
+```
+
+Build the optional C++17 native accelerator (`aicl._native`, falls back automatically to pure Python if not compiled):
+
+```bash
+python setup.py build_ext --inplace
+```
+
+### GPU-Accelerated & Indexed-CPU Training (`aicl.trainer`)
+
+```python
+from aicl.trainer import train_bpe
+
+vocab = train_bpe(
+    aicl_lines,
+    num_merges=32768,
+    max_token_length=14,
+    alias_trailing_space=True,
+    extended_aliases=True,   # optional punctuation aliases
+    device="auto",           # uses CUDA/MPS via PyTorch when available, else indexed CPU
+    batch_merges=16,         # non-conflicting merges per GPU pass
+    checkpoint_path="data/vocab_wip.json",
+    checkpoint_every=2000,
+)
+vocab.save("tokenizer/vocab.json")
+```
+
+Or from the CLI:
+
+```bash
+python -m aicl.trainer corpus/bpe_train_blend.txt --device auto --alias-trailing-space --num-merges 32768 --out tokenizer/vocab.json
 ```
 
 The Python package is the canonical implementation. The static browser demo
