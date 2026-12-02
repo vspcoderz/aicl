@@ -13,6 +13,10 @@ authors = []
 keywords = ["compression", "unicode", "dictionary", "bpe", "text-compression"]
 dependencies = []
 
+[project.optional-dependencies]
+gpu = ["torch>=2.0"]
+bench = ["tiktoken>=0.7"]
+
 [project.scripts]
 aicl = "aicl.cli:main"
 

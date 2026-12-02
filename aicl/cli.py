@@ -12,6 +12,7 @@ from .decoder import decode
 from .encoder import encode
 from .stats import stats_for
 from .tokenizer import load_tokenizer, save_tokenizer, tokenize, train_tokenizer
+from .trainer import train_bpe
 from .vision import render
 
 
@@ -24,12 +25,16 @@ USAGE
   aicl encode [--visual] \"text\"            # text -> AICL symbols
   aicl decode \"AICL\"                       # AICL symbols -> text
   aicl stats [--visual] file               # compression stats
-  aicl train <corpus> [--merges N]         # train BPE, save tokenizer/vocab.json
+  aicl train <corpus> [--merges N] [--device auto|cuda|mps|cpu] [--batch-merges K]
   aicl tok [--train <corpus>] \"text\"       # tokenize AICL -> token IDs
 
 OPTIONS
-  --visual   ANSI-colored step-by-step view
-  --merges N how many BPE merges to learn (default 4096)
+  --visual         ANSI-colored step-by-step view
+  --merges N       how many BPE merges to learn (default 4096)
+  --device DEV     auto | cuda | mps | torch-cpu | cpu (default auto)
+  --batch-merges K non-conflicting merges per GPU pass (default 1)
+  --aliases        pre-fuse trailing-space and caps aliases
+  --ext-aliases    also pre-fuse trailing punctuation aliases
 """
 
 
@@ -128,11 +133,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         aicl_sentences = [encode(sentence)["output"] for sentence in sentences]
         merges_text = _flag_value(flags, "--merges", "4096")
         num_merges = int(merges_text or "4096")
+        device = _flag_value(flags, "--device", "auto") or "auto"
+        batch_merges = int(_flag_value(flags, "--batch-merges", "1") or "1")
+        use_aliases = has("--aliases") or has("--ext-aliases")
+        ext_aliases = has("--ext-aliases")
         print(
-            f"Training on {len(sentences)} sentences, {num_merges} merges...",
+            f"Training on {len(sentences)} sentences, {num_merges} merges (device={device})...",
             file=sys.stderr,
         )
-        vocab = train_tokenizer(aicl_sentences, {"numMerges": num_merges, "mergeBase": 100000})
+        vocab = train_bpe(
+            aicl_sentences,
+            num_merges=num_merges,
+            merge_base=100000,
+            alias_trailing_space=use_aliases,
+            extended_aliases=ext_aliases,
+            device=device,
+            batch_merges=batch_merges,
+        )
         save_tokenizer(vocab)
         print(f"Saved tokenizer/vocab.json with {vocab['numMerges']} merges", file=sys.stderr)
         return 0

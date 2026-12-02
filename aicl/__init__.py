@@ -18,6 +18,7 @@ from .dict import (
 from .encoder import encode, encodeToString, encode_to_string
 from .stats import countPuaSymbols, countSymbols, count_pua_symbols, count_symbols, statsFor, stats_for
 from .tokenizer import (
+    AICLTokenizer,
     CP_BASE,
     DEFAULT_MERGE_BASE,
     VOCAB_PATH,
@@ -25,9 +26,13 @@ from .tokenizer import (
     bpe_merge,
     cpToId,
     cp_to_id,
+    decode_batch,
+    decode_ids,
     detokenize,
     emptyVocab,
     empty_vocab,
+    encode_batch,
+    encode_ids,
     idToCp,
     id_to_cp,
     loadTokenizer,
@@ -41,6 +46,7 @@ from .tokenizer import (
     trainTokenizer,
     train_tokenizer,
 )
+from .trainer import TrainedVocab, resolve_device, train_bpe, train_bpe_cpu, train_bpe_gpu
 from .unicode import (
     ESCAPE_CP,
     ESCAPE_MARKER,
@@ -69,6 +75,7 @@ from .vision import colorizeEncoded, colorize_encoded, render
 visualize = render
 
 __all__ = [
+    "AICLTokenizer",
     "CP_BASE",
     "DEFAULT_MERGE_BASE",
     "ESCAPE_CP",
@@ -77,6 +84,7 @@ __all__ = [
     "MAX_INPUT_CHARS",
     "PUA_RANGES",
     "RangeError",
+    "TrainedVocab",
     "VOCAB_PATH",
     "bpeMerge",
     "bpe_merge",
@@ -97,6 +105,8 @@ __all__ = [
     "cp_to_id",
     "decode",
     "decodeToString",
+    "decode_batch",
+    "decode_ids",
     "decode_to_string",
     "dicts",
     "detokenize",
@@ -104,6 +114,8 @@ __all__ = [
     "empty_vocab",
     "encode",
     "encodeToString",
+    "encode_batch",
+    "encode_ids",
     "encode_to_string",
     "getModifierTransform",
     "get_modifier_transform",
@@ -127,6 +139,7 @@ __all__ = [
     "reset",
     "resetDict",
     "reset_dict",
+    "resolve_device",
     "sanitizeText",
     "sanitize_text",
     "saveTokenizer",
@@ -138,6 +151,9 @@ __all__ = [
     "tokenize",
     "tokenize_with_map",
     "trainTokenizer",
+    "train_bpe",
+    "train_bpe_cpu",
+    "train_bpe_gpu",
     "train_tokenizer",
     "visualize",
 ]
