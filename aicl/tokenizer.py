@@ -11,7 +11,13 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+from .dict import build as _build_dict
 from .unicode import code_points, require_text
+
+try:
+    from . import _native as _NATIVE  # type: ignore[attr-defined]
+except ImportError:
+    _NATIVE = None
 
 _REPOSITORY_VOCAB_PATH = Path(__file__).resolve().parents[1] / "tokenizer" / "vocab.json"
 _PACKAGE_VOCAB_PATH = Path(__file__).resolve().parent / "data" / "vocab.json"
@@ -23,6 +29,54 @@ DEFAULT_MERGE_BASE: int = 100000
 # retains the map object as well as its id, so Python cannot recycle an id for
 # a different mapping while an entry is alive.
 _PAIR_INDEX_CACHE: list[tuple[object, dict[tuple[int, int], tuple[int, int, int, int]]]] = []
+_EXPAND_CACHE: list[tuple[object, dict[int, str]]] = []
+_NATIVE_BPE_CACHE: list[tuple[object, int, int, object]] = []
+
+
+def _native_bpe(
+    merges: Mapping[int, Mapping[str, Any]],
+    merge_base: int = DEFAULT_MERGE_BASE,
+    num_merges: int | None = None,
+) -> object | None:
+    """Compile and cache the native BPE engine once per merges mapping."""
+
+    if _NATIVE is None:
+        return None
+    nm = len(merges) if num_merges is None else num_merges
+    for cached_merges, cached_base, cached_nm, cap in _NATIVE_BPE_CACHE:
+        if cached_merges is merges and cached_base == merge_base and cached_nm == nm:
+            return cap
+    cap = _NATIVE.build_bpe(merges, merge_base, nm)
+    _NATIVE_BPE_CACHE.append((merges, merge_base, nm, cap))
+    return cap
+
+
+def _expand_table(merges: Mapping[int, Mapping[str, Any]]) -> dict[int, str]:
+    """Build a flat token_id -> expanded AICL string map once per merges object."""
+
+    cached = next((entry for entry in _EXPAND_CACHE if entry[0] is merges), None)
+    if cached is not None:
+        return cached[1]
+
+    expanded: dict[int, str] = {}
+
+    def resolve(token_id: int) -> str:
+        cached_str = expanded.get(token_id)
+        if cached_str is not None:
+            return cached_str
+        rule = merges.get(token_id)
+        if rule is not None:
+            text = resolve(_rule_value(rule, "a")) + resolve(_rule_value(rule, "b"))
+            expanded[token_id] = text
+            return text
+        if token_id >= CP_BASE:
+            return id_to_cp(token_id)
+        return ""
+
+    for token_id in merges:
+        resolve(token_id)
+    _EXPAND_CACHE.append((merges, expanded))
+    return expanded
 
 
 def cp_to_id(ch: str) -> int:
@@ -133,37 +187,54 @@ def _bpe_merge_internal(
 
     while heap:
         candidate = heapq.heappop(heap)
-        _, _, _, left, left_version, right, right_version, rule = candidate
+        best_rank, _, _, left, left_version, right, right_version, rule = candidate
         if left.version != left_version or right.version != right_version or left.next is not right:
             continue
         _rank, merged_id, a, b = rule
 
-        # JavaScript merges every non-overlapping occurrence of the selected
-        # pair in one left-to-right pass. Newly-created pairs wait until the
-        # next pass, which preserves observable rank/tie behavior.
-        cursor = head
-        while cursor is not None:
-            following = cursor.next
-            if following is not None and cursor.token == a and following.token == b:
-                after = following.next
-                cursor.next = after
-                if after is not None:
-                    after.prev = cursor
-                following.version += 1
-                if spans is not None:
-                    spans[cursor.pos].extend(spans[following.pos])
-                cursor.token = merged_id
-                cursor.version += 1
-
-                for neighbor in (cursor.prev, cursor):
-                    new_candidate = _candidate(neighbor, pair_index, serial) if neighbor is not None else None
-                    if new_candidate is not None:
-                        deferred.append(new_candidate)
-                    serial += 1
-                cursor = after
+        # Merge every non-overlapping occurrence of the selected pair in one
+        # left-to-right pass by popping all same-rank entries from the min-heap
+        # (which are ordered by left.pos). Newly-created pairs wait until the
+        # next pass, preserving exact rank/tie behavior in O(N log N).
+        repush: list[_Candidate] = []
+        batch: list[tuple[_Node, _Node]] = [(left, right)]
+        while heap and heap[0][0] == best_rank:
+            c2 = heapq.heappop(heap)
+            _, _, _, l2, lv2, r2, rv2, rule2 = c2
+            if l2.version != lv2 or r2.version != rv2 or l2.next is not r2:
+                continue
+            if rule2[1] == merged_id and l2.token == a and r2.token == b:
+                batch.append((l2, r2))
             else:
-                cursor = following
+                repush.append(c2)
 
+        for l_node, r_node in batch:
+            if l_node.next is not r_node or l_node.token != a or r_node.token != b:
+                continue
+            after = r_node.next
+            l_node.next = after
+            if after is not None:
+                after.prev = l_node
+            r_node.next = None
+            r_node.version += 1
+            if spans is not None:
+                spans[l_node.pos].extend(spans[r_node.pos])
+            l_node.token = merged_id
+            l_node.version += 1
+
+            prev_node = l_node.prev
+            if prev_node is not None:
+                nc = _candidate(prev_node, pair_index, serial)
+                if nc is not None:
+                    deferred.append(nc)
+                serial += 1
+            nc = _candidate(l_node, pair_index, serial)
+            if nc is not None:
+                deferred.append(nc)
+            serial += 1
+
+        for c2 in repush:
+            heapq.heappush(heap, c2)
         for new_candidate in deferred:
             heapq.heappush(heap, new_candidate)
         deferred.clear()
@@ -185,6 +256,9 @@ def _bpe_merge_internal(
 def bpe_merge(ids: list[int] | tuple[int, ...], merges: Mapping[int, Mapping[str, Any]]) -> list[int]:
     """Apply the same lowest-rank BPE passes as the JavaScript implementation."""
 
+    cap = _native_bpe(merges)
+    if cap is not None:
+        return _NATIVE.bpe_merge_ids(cap, ids, False)
     result = _bpe_merge_internal(ids, merges, False)
     assert isinstance(result, list)
     return result
@@ -196,6 +270,9 @@ def bpe_merge_with_map(
 ) -> tuple[list[int], list[int]]:
     """Return BPE IDs plus the original-position to final-token map."""
 
+    cap = _native_bpe(merges)
+    if cap is not None:
+        return _NATIVE.bpe_merge_ids(cap, ids, True)
     result = _bpe_merge_internal(ids, merges, True)
     assert isinstance(result, tuple)
     return result
@@ -216,6 +293,11 @@ def tokenize(aicl_text: str, vocab: Mapping[str, Any] | None = None) -> list[int
     merges = active_vocab["merges"]
     if not isinstance(merges, Mapping):
         raise TypeError("vocab.merges must be a mapping")
+    merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
+    num_merges = active_vocab.get("numMerges", len(merges))
+    cap = _native_bpe(merges, merge_base, num_merges)
+    if cap is not None:
+        return _NATIVE.tokenize_str(cap, aicl_text, False)
     return bpe_merge([cp_to_id(ch) for ch in code_points(aicl_text)], merges)
 
 
@@ -230,6 +312,11 @@ def tokenize_with_map(
     merges = active_vocab["merges"]
     if not isinstance(merges, Mapping):
         raise TypeError("vocab.merges must be a mapping")
+    merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
+    num_merges = active_vocab.get("numMerges", len(merges))
+    cap = _native_bpe(merges, merge_base, num_merges)
+    if cap is not None:
+        return _NATIVE.tokenize_str(cap, aicl_text, True)
     ids = [cp_to_id(ch) for ch in code_points(aicl_text)]
     return bpe_merge_with_map(ids, merges)
 
@@ -244,21 +331,90 @@ def detokenize(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None
     merges = active_vocab["merges"]
     merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
     num_merges = active_vocab.get("numMerges", len(merges))
+    cap = _native_bpe(merges, merge_base, num_merges)
+    if cap is not None:
+        return _NATIVE.detokenize_ids(cap, ids)
+    merge_end = merge_base + num_merges
+    expanded = _expand_table(merges)
     output: list[str] = []
-
-    def expand(token_id: int) -> None:
-        if merge_base <= token_id < merge_base + num_merges:
-            rule = merges.get(token_id)
-            if rule is not None:
-                expand(_rule_value(rule, "a"))
-                expand(_rule_value(rule, "b"))
-                return
-        if token_id >= CP_BASE:
-            output.append(id_to_cp(token_id))
-
+    append = output.append
     for token_id in ids:
-        expand(token_id)
+        if merge_base <= token_id < merge_end:
+            piece = expanded.get(token_id)
+            if piece is not None:
+                append(piece)
+                continue
+        if token_id >= CP_BASE:
+            append(id_to_cp(token_id))
     return "".join(output)
+
+
+def encode_ids(text: str, vocab: Mapping[str, Any] | None = None) -> list[int]:
+    """Fused Stage 1 + Stage 2 pipeline: raw text -> BPE token IDs."""
+
+    require_text(text, "text")
+    active_vocab = load_tokenizer() if vocab is None else vocab
+    merges = active_vocab["merges"]
+    merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
+    num_merges = active_vocab.get("numMerges", len(merges))
+    if _NATIVE is not None:
+        s1_cap = _build_dict().get("_native")
+        bpe_cap = _native_bpe(merges, merge_base, num_merges)
+        if s1_cap is not None and bpe_cap is not None:
+            return _NATIVE.encode_ids(s1_cap, bpe_cap, text)
+    from .encoder import encode as _stage1_encode
+    return tokenize(_stage1_encode(text)["output"], active_vocab)
+
+
+def decode_ids(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None = None) -> str:
+    """Fused Stage 2 + Stage 1 pipeline: BPE token IDs -> raw text."""
+
+    active_vocab = load_tokenizer() if vocab is None else vocab
+    merges = active_vocab["merges"]
+    merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
+    num_merges = active_vocab.get("numMerges", len(merges))
+    if _NATIVE is not None:
+        s1_cap = _build_dict().get("_native")
+        bpe_cap = _native_bpe(merges, merge_base, num_merges)
+        if s1_cap is not None and bpe_cap is not None:
+            return _NATIVE.decode_ids(s1_cap, bpe_cap, ids)
+    from .decoder import decode as _stage1_decode
+    return _stage1_decode(detokenize(ids, active_vocab))["output"]
+
+
+def encode_batch(texts: list[str] | tuple[str, ...], vocab: Mapping[str, Any] | None = None) -> list[list[int]]:
+    """Fused batch raw text -> BPE token IDs."""
+
+    for text in texts:
+        require_text(text, "text")
+    active_vocab = load_tokenizer() if vocab is None else vocab
+    merges = active_vocab["merges"]
+    merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
+    num_merges = active_vocab.get("numMerges", len(merges))
+    if _NATIVE is not None:
+        s1_cap = _build_dict().get("_native")
+        bpe_cap = _native_bpe(merges, merge_base, num_merges)
+        if s1_cap is not None and bpe_cap is not None:
+            return _NATIVE.encode_batch(s1_cap, bpe_cap, texts)
+    return [encode_ids(t, active_vocab) for t in texts]
+
+
+def decode_batch(
+    batch: list[list[int]] | tuple[list[int], ...],
+    vocab: Mapping[str, Any] | None = None,
+) -> list[str]:
+    """Fused batch BPE token IDs -> raw text."""
+
+    active_vocab = load_tokenizer() if vocab is None else vocab
+    merges = active_vocab["merges"]
+    merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
+    num_merges = active_vocab.get("numMerges", len(merges))
+    if _NATIVE is not None:
+        s1_cap = _build_dict().get("_native")
+        bpe_cap = _native_bpe(merges, merge_base, num_merges)
+        if s1_cap is not None and bpe_cap is not None:
+            return _NATIVE.decode_batch(s1_cap, bpe_cap, batch)
+    return [decode_ids(ids, active_vocab) for ids in batch]
 
 
 def _option(options: Mapping[str, Any], camel: str, snake: str, default: Any) -> Any:
@@ -421,6 +577,112 @@ def save_trained(
     return vocab
 
 
+class AICLTokenizer:
+    """High-level Python tokenizer module wrapping AICL Stage 1 + Stage 2.
+
+    Mirrors modern tokenizer ergonomics (``encode``, ``decode``, ``encode_batch``,
+    ``decode_batch``, ``train``, ``save``) while using the native C++17 engine
+    when compiled and falling back transparently to pure Python.
+    """
+
+    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None) -> None:
+        if vocab is None:
+            self.vocab: Mapping[str, Any] = load_tokenizer()
+        elif isinstance(vocab, (str, Path)):
+            self.vocab = load_tokenizer(vocab)
+        else:
+            self.vocab = vocab
+        self._merges = self.vocab["merges"]
+        self._merge_base = int(self.vocab.get("mergeBase", DEFAULT_MERGE_BASE))
+        self._num_merges = int(self.vocab.get("numMerges", len(self._merges)))
+        self._s1_cap = _build_dict().get("_native") if _NATIVE is not None else None
+        self._bpe_cap = (
+            _native_bpe(self._merges, self._merge_base, self._num_merges)
+            if _NATIVE is not None
+            else None
+        )
+
+    @property
+    def vocab_size(self) -> int:
+        return self._num_merges
+
+    @property
+    def uses_native(self) -> bool:
+        return self._s1_cap is not None and self._bpe_cap is not None
+
+    def encode(self, text: str) -> list[int]:
+        """Encode raw text directly to Stage-2 BPE token IDs."""
+
+        require_text(text, "text")
+        if self._s1_cap is not None and self._bpe_cap is not None:
+            return _NATIVE.encode_ids(self._s1_cap, self._bpe_cap, text)
+        return encode_ids(text, self.vocab)
+
+    def decode(self, ids: list[int] | tuple[int, ...]) -> str:
+        """Decode Stage-2 BPE token IDs directly back to exact raw text."""
+
+        if self._s1_cap is not None and self._bpe_cap is not None:
+            return _NATIVE.decode_ids(self._s1_cap, self._bpe_cap, ids)
+        return decode_ids(ids, self.vocab)
+
+    def encode_batch(self, texts: list[str] | tuple[str, ...]) -> list[list[int]]:
+        """Encode a batch of raw strings to Stage-2 BPE token ID lists."""
+
+        for text in texts:
+            require_text(text, "text")
+        if self._s1_cap is not None and self._bpe_cap is not None:
+            return _NATIVE.encode_batch(self._s1_cap, self._bpe_cap, texts)
+        return [encode_ids(t, self.vocab) for t in texts]
+
+    def decode_batch(self, batch: list[list[int]] | tuple[list[int], ...]) -> list[str]:
+        """Decode a batch of BPE token ID lists back to exact raw strings."""
+
+        if self._s1_cap is not None and self._bpe_cap is not None:
+            return _NATIVE.decode_batch(self._s1_cap, self._bpe_cap, batch)
+        return [decode_ids(ids, self.vocab) for ids in batch]
+
+    def save(self, path: str | Path) -> None:
+        save_tokenizer(self.vocab, path)
+
+    @classmethod
+    def train(
+        cls,
+        texts: list[str] | tuple[str, ...],
+        *,
+        is_aicl: bool = False,
+        num_merges: int = 4096,
+        max_token_length: int = 14,
+        min_frequency: int = 2,
+        alias_trailing_space: bool = True,
+        extended_aliases: bool = False,
+        skip_degenerate_pairs: bool = True,
+        device: str = "auto",
+        batch_merges: int = 1,
+        checkpoint_path: str | Path | None = None,
+        checkpoint_every: int = 0,
+    ) -> "AICLTokenizer":
+        """Train a new AICLTokenizer from raw or Stage-1 encoded strings."""
+
+        from .encoder import encode as _stage1_encode
+        from .trainer import train_bpe
+
+        aicl_corpus = list(texts) if is_aicl else [_stage1_encode(t)["output"] for t in texts]
+        vocab = train_bpe(
+            aicl_corpus,
+            num_merges=num_merges,
+            max_token_length=max_token_length,
+            min_frequency=min_frequency,
+            alias_trailing_space=alias_trailing_space,
+            extended_aliases=extended_aliases,
+            skip_degenerate_pairs=skip_degenerate_pairs,
+            device=device,
+            batch_merges=batch_merges,
+            checkpoint_path=checkpoint_path,
+            checkpoint_every=checkpoint_every,
+        )
+        return cls(vocab)
+
+
 # JavaScript-shaped aliases and public constants.
 cpToId = cp_to_id
 idToCp = id_to_cp
@@ -433,6 +695,7 @@ saveTrained = save_trained
 trainTokenizer = train_tokenizer
 
 __all__ = [
+    "AICLTokenizer",
     "CP_BASE",
     "DEFAULT_MERGE_BASE",
     "VOCAB_PATH",
@@ -442,9 +705,13 @@ __all__ = [
     "bpe_merge_with_map",
     "cpToId",
     "cp_to_id",
+    "decode_batch",
+    "decode_ids",
     "detokenize",
     "emptyVocab",
     "empty_vocab",
+    "encode_batch",
+    "encode_ids",
     "idToCp",
     "id_to_cp",
     "loadTokenizer",

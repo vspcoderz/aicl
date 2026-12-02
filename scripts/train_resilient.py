@@ -83,6 +83,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-token-length", type=int, default=14)
     parser.add_argument("--min-frequency", type=int, default=2)
     parser.add_argument("--learn-every", type=int, default=4)
+    parser.add_argument("--device", type=str, default="auto", help="auto | cuda | mps | torch-cpu | cpu")
+    parser.add_argument("--batch-merges", type=int, default=1)
+    parser.add_argument("--extended-aliases", action="store_true")
     parser.add_argument("--alias-trailing-space", action="store_true", default=True)
     parser.add_argument("--no-alias-trailing-space", dest="alias_trailing_space", action="store_false")
     parser.add_argument(
@@ -121,17 +124,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             save_vocab(vocab, args.wip)
             print(f"CHECKPOINT {vocab.num_merges} total merges saved ({elapsed:.1f}min)")
 
-    vocab = train_tokenizer_fast(
+    from aicl.trainer import train_bpe
+
+    vocab = train_bpe(
         lines,
         num_merges=target_total,
         merge_base=args.merge_base,
         max_token_length=args.max_token_length,
         min_frequency=args.min_frequency,
         alias_trailing_space=args.alias_trailing_space,
+        extended_aliases=args.extended_aliases,
         trailing_space_code_points=args.trailing_space_codepoints,
         learn_every=args.learn_every,
         skip_degenerate_pairs=True,
         init_merges=prefix,
+        device=args.device,
+        batch_merges=args.batch_merges,
         on_progress=progress,
     )
     elapsed = (time.perf_counter() - started) / 60

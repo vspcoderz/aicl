@@ -7,6 +7,11 @@ from typing import Any, Mapping
 from .dict import build
 from .unicode import ESCAPE_MARKER, code_points, require_text
 
+try:
+    from . import _native as _NATIVE  # type: ignore[attr-defined]
+except ImportError:
+    _NATIVE = None
+
 
 def decode(aicl_text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Decode AICL text and optionally record expansion steps."""
@@ -17,6 +22,11 @@ def decode(aicl_text: str, opts: Mapping[str, Any] | None = None) -> dict[str, A
     steps: list[dict[str, Any]] | None = [] if steps_enabled else None
 
     data = build()
+    if not steps_enabled and _NATIVE is not None:
+        native_cap = data.get("_native")
+        if native_cap is not None:
+            out_str, expansions, literals = _NATIVE.decode_stage1(native_cap, aicl_text)
+            return {"output": out_str, "expansions": expansions, "literals": literals}
     symbol_to_pattern: Mapping[str, str] = data["symbolToPattern"]  # type: ignore[assignment]
     modifier_map: Mapping[str, Mapping[str, object]] = data["modifierMap"]  # type: ignore[assignment]
     chars = code_points(aicl_text)

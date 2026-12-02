@@ -534,8 +534,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-token-length", type=int, default=DEFAULT_MAX_TOKEN_LENGTH)
     parser.add_argument("--min-frequency", type=int, default=DEFAULT_MIN_FREQUENCY)
     parser.add_argument("--alias-trailing-space", action="store_true")
+    parser.add_argument("--extended-aliases", action="store_true")
     parser.add_argument("--learn-every", type=int, default=1)
     parser.add_argument("--skip-degenerate-pairs", action="store_true")
+    parser.add_argument("--device", type=str, default="auto", help="auto | cuda | mps | torch-cpu | cpu")
+    parser.add_argument("--batch-merges", type=int, default=1)
     parser.add_argument("--self-check", action="store_true", help="run a tiny in-memory check and exit")
     return parser
 
@@ -549,15 +552,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         _parser().error("corpus is required unless --self-check is used")
     lines = read_lines(args.corpus)
     started = time.perf_counter()
-    vocab = train_tokenizer_fast(
+    from aicl.trainer import train_bpe
+
+    vocab = train_bpe(
         lines,
         num_merges=args.num_merges,
         merge_base=args.merge_base,
         max_token_length=args.max_token_length,
         min_frequency=args.min_frequency,
         alias_trailing_space=args.alias_trailing_space,
+        extended_aliases=args.extended_aliases,
         learn_every=args.learn_every,
         skip_degenerate_pairs=args.skip_degenerate_pairs,
+        device=args.device,
+        batch_merges=args.batch_merges,
         on_progress=lambda done, total, _vocab: print(f"learned {done}/{total}", file=os.sys.stderr)
         if done == total or done % 100 == 0
         else None,

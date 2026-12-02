@@ -11,6 +11,11 @@ from typing import Any, Callable, Final, Mapping
 
 from .unicode import _utf16_length
 
+try:
+    from . import _native as _NATIVE  # type: ignore[attr-defined]
+except ImportError:
+    _NATIVE = None
+
 _MODIFIER_TRANSFORMS: Final[dict[str, Callable[[str], str]]] = {
     "MOD_CAPS": lambda word: word[:1].upper() + word[1:],
     "MOD_ALLCAPS": str.upper,
@@ -99,7 +104,41 @@ def _sorted_patterns(pattern_to_symbol: Mapping[str, str]) -> list[str]:
     return sorted(pattern_to_symbol, key=lambda pattern: (-_utf16_length(pattern), pattern))
 
 
-_CACHE: dict[str, object] | None = None
+class _LazyBuildMapping(Mapping[str, object]):
+    """Read-only dictionary index that builds heavy Python-only views lazily."""
+
+    __slots__ = ("_data", "_p2s")
+
+    def __init__(self, data: dict[str, object], p2s: Mapping[str, str]) -> None:
+        self._data = data
+        self._p2s = p2s
+
+    def __getitem__(self, key: str) -> object:
+        if key in self._data:
+            return self._data[key]
+        if key == "trie":
+            trie = _build_trie(self._p2s)
+            self._data["trie"] = trie
+            return trie
+        if key == "sortedPatterns":
+            sp = tuple(_sorted_patterns(self._p2s))
+            self._data["sortedPatterns"] = sp
+            return sp
+        raise KeyError(key)
+
+    def __iter__(self):
+        yield from self._data
+        if "trie" not in self._data:
+            yield "trie"
+        if "sortedPatterns" not in self._data:
+            yield "sortedPatterns"
+
+    def __len__(self) -> int:
+        extra = (0 if "trie" in self._data else 1) + (0 if "sortedPatterns" in self._data else 1)
+        return len(self._data) + extra
+
+
+_CACHE: _LazyBuildMapping | None = None
 
 
 def build() -> Mapping[str, object]:
@@ -112,7 +151,7 @@ def build() -> Mapping[str, object]:
 
     global _CACHE
     if _CACHE is not None:
-        return MappingProxyType(_CACHE)
+        return _CACHE
 
     english, code, symbols, modifiers = _cached_raw()
     pattern_to_symbol: dict[str, str] = {}
@@ -137,17 +176,24 @@ def build() -> Mapping[str, object]:
             pattern_to_symbol[name] = symbol
             symbol_to_pattern[symbol] = name
 
-    sorted_patterns = _sorted_patterns(pattern_to_symbol)
     fragment_patterns = [
         pattern
-        for pattern in sorted_patterns
-        if 2 <= _utf16_length(pattern) <= 4
+        for pattern in pattern_to_symbol
+        if 2 <= len(pattern) <= 4 and 2 <= _utf16_length(pattern) <= 4
     ]
+    fragment_patterns.sort(key=lambda pattern: (-_utf16_length(pattern), pattern))
+    fragment_set = frozenset(fragment_patterns)
 
-    _CACHE = {
-        "patternToSymbol": MappingProxyType(pattern_to_symbol),
+    native_stage1 = (
+        _NATIVE.build_stage1(pattern_to_symbol, symbol_to_pattern, modifiers, fragment_patterns)
+        if _NATIVE is not None
+        else None
+    )
+
+    p2s_proxy = MappingProxyType(pattern_to_symbol)
+    raw_cache: dict[str, object] = {
+        "patternToSymbol": p2s_proxy,
         "symbolToPattern": MappingProxyType(symbol_to_pattern),
-        "sortedPatterns": tuple(sorted_patterns),
         "modifierSymbols": frozenset(modifier_symbols),
         "modifierMap": MappingProxyType(modifier_map),
         "size": len(pattern_to_symbol),
@@ -155,10 +201,12 @@ def build() -> Mapping[str, object]:
         "code": MappingProxyType(code),
         "symbols": MappingProxyType(symbols),
         "modifiers": MappingProxyType(modifiers),
-        "trie": _build_trie(pattern_to_symbol),
         "fragmentPatterns": tuple(fragment_patterns),
+        "fragmentSet": fragment_set,
+        "_native": native_stage1,
     }
-    return MappingProxyType(_CACHE)
+    _CACHE = _LazyBuildMapping(raw_cache, p2s_proxy)
+    return _CACHE
 
 
 def is_modifier(ch: str) -> bool:

@@ -8,7 +8,14 @@ from typing import Any, Mapping
 from .dict import TrieNode, build
 from .unicode import ESCAPE_MARKER, code_points, is_pua_code_point, require_text
 
-_WORD_RE = re.compile(r"[A-Za-z0-9_'-]")
+try:
+    from . import _native as _NATIVE  # type: ignore[attr-defined]
+except ImportError:
+    _NATIVE = None
+
+_WORD_CHARS: frozenset[str] = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'-"
+)
 _LOWER_RE = re.compile(r"[a-z]")
 _UPPER_RE = re.compile(r"[A-Z]")
 _PUNCTUATION_MODIFIERS: Mapping[str, str] = {
@@ -26,27 +33,30 @@ _PUNCTUATION_MODIFIERS: Mapping[str, str] = {
 }
 
 
-def _trie_match(root: TrieNode, chars: list[str], start: int) -> tuple[int, str | None]:
+def _trie_match(root: TrieNode, text: str, start: int, n: int) -> tuple[int, str | None]:
     node = root
     best_length = 0
     best_symbol: str | None = None
-    for end in range(start, len(chars)):
-        node = node.children.get(chars[end])  # type: ignore[assignment]
+    end = start
+    while end < n:
+        node = node.children.get(text[end])  # type: ignore[assignment]
         if node is None:
             break
         if node.symbol is not None:
             best_length = end - start + 1
             best_symbol = node.symbol
+        end += 1
     return best_length, best_symbol
 
 
-def _extract_word(chars: list[str], start: int) -> str:
-    if start >= len(chars) or _WORD_RE.fullmatch(chars[start]) is None:
+def _extract_word(text: str, start: int, n: int) -> str:
+    if start >= n or text[start] not in _WORD_CHARS:
         return ""
     end = start + 1
-    while end < len(chars) and _WORD_RE.fullmatch(chars[end]) is not None:
+    word_chars = _WORD_CHARS
+    while end < n and text[end] in word_chars:
         end += 1
-    return "".join(chars[start:end])
+    return text[start:end]
 
 
 def _punctuation_modifier(ch: str) -> str | None:
@@ -71,24 +81,40 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
     steps: list[dict[str, Any]] | None = [] if steps_enabled else None
 
     data = build()
+    if not steps_enabled and _NATIVE is not None:
+        native_cap = data.get("_native")
+        if native_cap is not None:
+            out_str, matches, literals, raw_to_aicl = _NATIVE.encode_stage1(
+                native_cap, text, track_mapping
+            )
+            result: dict[str, Any] = {
+                "output": out_str,
+                "matches": matches,
+                "literals": literals,
+                "charsIn": len(text),
+                "charsOut": len(out_str),
+            }
+            if raw_to_aicl is not None:
+                result["rawToAicl"] = raw_to_aicl
+            return result
+
     pattern_to_symbol: Mapping[str, str] = data["patternToSymbol"]  # type: ignore[assignment]
     trie: TrieNode = data["trie"]  # type: ignore[assignment]
-    fragment_patterns: tuple[str, ...] = data["fragmentPatterns"]  # type: ignore[assignment]
+    fragment_set: frozenset[str] = data["fragmentSet"]  # type: ignore[assignment]
 
-    chars = code_points(text)
-    raw_to_aicl = [-1] * len(chars) if track_mapping else None
+    n = len(text)
+    raw_to_aicl = [-1] * n if track_mapping else None
     output: list[str] = []
     matches = 0
     literals = 0
     aicl_pos = 0
     index = 0
 
-    while index < len(chars):
-        best_length, best_symbol = _trie_match(trie, chars, index)
-        best_pattern = "".join(chars[index : index + best_length]) if best_symbol else None
+    while index < n:
+        best_length, best_symbol = _trie_match(trie, text, index, n)
 
         if best_length == 1:
-            word = _extract_word(chars, index)
+            word = _extract_word(text, index, n)
             if len(word) > 1:
                 lower = word.lower()
                 is_all_caps = _all_caps(word)
@@ -111,7 +137,7 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
                         aicl_pos += 1
                         index += len(word)
                         index, matches, aicl_pos = _consume_trailing_modifiers(
-                            chars, index, output, pattern_to_symbol, matches, steps, aicl_pos
+                            text, n, index, output, pattern_to_symbol, matches, steps, aicl_pos
                         )
                         continue
 
@@ -134,7 +160,7 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
                             aicl_pos += 1
                         index += len(word)
                         index, matches, aicl_pos = _consume_trailing_modifiers(
-                            chars, index, output, pattern_to_symbol, matches, steps, aicl_pos
+                            text, n, index, output, pattern_to_symbol, matches, steps, aicl_pos
                         )
                         continue
                 else:
@@ -159,28 +185,24 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
                                         steps.append({"type": "modifier", "name": "MOD_CAPS", "pos": index})
                                     aicl_pos += 1
                             index, matches, aicl_pos = _consume_trailing_modifiers(
-                                chars, index, output, pattern_to_symbol, matches, steps, aicl_pos
+                                text, n, index, output, pattern_to_symbol, matches, steps, aicl_pos
                             )
                             continue
 
                 fragment_index = 0
                 matched_fragment = False
-                while is_all_lower and fragment_index < len(lower):
+                word_len = len(lower)
+                while is_all_lower and fragment_index < word_len:
+                    remaining = word_len - fragment_index
                     best_fragment: str | None = None
                     best_fragment_length = 0
-                    for fragment in fragment_patterns:
-                        if len(fragment) <= len(lower) - fragment_index and lower.startswith(
-                            fragment, fragment_index
-                        ):
-                            # All-caps words are fixed by MOD_ALLCAPS.  Other
-                            # fragments may use MOD_CAPS only when all interior
-                            # characters are lowercase.
-                            if is_all_caps or word[fragment_index + 1 : fragment_index + len(fragment)] == lower[
-                                fragment_index + 1 : fragment_index + len(fragment)
-                            ]:
-                                best_fragment = fragment
-                                best_fragment_length = len(fragment)
-                                break
+                    max_flen = 4 if remaining >= 4 else remaining
+                    for flen in range(max_flen, 1, -1):
+                        cand = lower[fragment_index : fragment_index + flen]
+                        if cand in fragment_set:
+                            best_fragment = cand
+                            best_fragment_length = flen
+                            break
                     if best_fragment is not None:
                         if raw_to_aicl is not None:
                             for raw_index in range(
@@ -201,27 +223,6 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
                                     }
                                 )
                             aicl_pos += 1
-                            needs_caps = (
-                                _LOWER_RE.search(best_fragment) is not None
-                                if is_all_caps
-                                else word[fragment_index] != lower[fragment_index]
-                            )
-                            if needs_caps:
-                                caps_symbol = pattern_to_symbol.get(
-                                    "MOD_ALLCAPS" if is_all_caps else "MOD_CAPS"
-                                )
-                                if caps_symbol is not None:
-                                    output.append(caps_symbol)
-                                    matches += 1
-                                    if steps is not None:
-                                        steps.append(
-                                            {
-                                                "type": "modifier",
-                                                "name": "MOD_ALLCAPS" if is_all_caps else "MOD_CAPS",
-                                                "pos": index + fragment_index,
-                                            }
-                                        )
-                                    aicl_pos += 1
                             fragment_index += best_fragment_length
                             matched_fragment = True
                             continue
@@ -229,7 +230,7 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
                 if matched_fragment and fragment_index > 0:
                     index += fragment_index
                     index, matches, aicl_pos = _consume_trailing_modifiers(
-                        chars, index, output, pattern_to_symbol, matches, steps, aicl_pos
+                        text, n, index, output, pattern_to_symbol, matches, steps, aicl_pos
                     )
                     continue
 
@@ -240,12 +241,12 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
             output.append(best_symbol)
             matches += 1
             if steps is not None:
-                steps.append({"type": "match", "pattern": best_pattern, "pos": index})
+                steps.append({"type": "match", "pattern": text[index : index + best_length], "pos": index})
             aicl_pos += len(best_symbol) if best_length > 1 else 1
             index += best_length
             continue
 
-        ch = chars[index]
+        ch = text[index]
         if raw_to_aicl is not None:
             raw_to_aicl[index] = aicl_pos
         if is_pua_code_point(ord(ch)):
@@ -259,12 +260,13 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
             steps.append({"type": "literal", "char": ch, "pos": index})
         index += 1
 
+    out_str = "".join(output)
     result: dict[str, Any] = {
-        "output": "".join(output),
+        "output": out_str,
         "matches": matches,
         "literals": literals,
-        "charsIn": len(chars),
-        "charsOut": len("".join(output)),
+        "charsIn": n,
+        "charsOut": len(out_str),
     }
     if steps is not None:
         result["steps"] = steps
@@ -274,7 +276,8 @@ def encode(text: str, opts: Mapping[str, Any] | None = None) -> dict[str, Any]:
 
 
 def _consume_trailing_modifiers(
-    chars: list[str],
+    text: str,
+    n: int,
     index: int,
     output: list[str],
     pattern_to_symbol: Mapping[str, str],
@@ -284,8 +287,8 @@ def _consume_trailing_modifiers(
 ) -> tuple[int, int, int]:
     """Consume the same run of punctuation modifiers as the JS encoder."""
 
-    while index < len(chars):
-        modifier_name = _punctuation_modifier(chars[index])
+    while index < n:
+        modifier_name = _PUNCTUATION_MODIFIERS.get(text[index])
         if modifier_name is not None:
             modifier_symbol = pattern_to_symbol.get(modifier_name)
             if modifier_symbol is not None:
