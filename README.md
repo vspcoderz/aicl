@@ -107,6 +107,19 @@ Build the optional C++17 native accelerator (`aicl._native`, falls back automati
 python setup.py build_ext --inplace
 ```
 
+The native extension also provides an experimental shortest-path encoder:
+
+```python
+optimal = AICLTokenizer(mode="optimal")
+ids = optimal.encode("SELECT * FROM users WHERE id = 42")
+assert optimal.decode(ids) == "SELECT * FROM users WHERE id = 42"
+```
+
+This mode can choose different token IDs than the default BPE encoder. Use the
+same vocabulary for encoding and decoding, and validate compatibility before
+using it with a model trained on the default tokenization. It requires the
+native extension and has additional index initialization and memory costs.
+
 ### GPU-Accelerated & Indexed-CPU Training (`aicl.trainer`)
 
 ```python

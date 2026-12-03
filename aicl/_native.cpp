@@ -2007,7 +2007,128 @@ static PyObject* py_decode_batch(PyObject*, PyObject* args) {
     return result;
 }
 
+// Experimental opt-in shortest-path segmentation of existing merge expansions.
+// Edges are keyed by (trie node, Unicode code point), and terminals retain the
+// smallest ID for duplicate expansions, matching the Python reference.
+struct OptimalEngine {
+    std::unordered_map<uint64_t, uint32_t> edges;
+    std::vector<int32_t> terminal{-1};
+};
+
+static void destroy_optimal(PyObject* cap) {
+    delete static_cast<OptimalEngine*>(PyCapsule_GetPointer(cap, "aicl.optimal"));
+}
+
+static PyObject* py_build_optimal(PyObject*, PyObject* args) {
+    PyObject* pieces;
+    if (!PyArg_ParseTuple(args, "O", &pieces)) return nullptr;
+    PyObject* items = PyMapping_Items(pieces);
+    if (!items) return nullptr;
+    auto* eng = new OptimalEngine();
+    const Py_ssize_t count = PyList_GET_SIZE(items);
+    eng->edges.reserve(static_cast<size_t>(count) * 3);
+    for (Py_ssize_t k = 0; k < count; ++k) {
+        PyObject* pair = PyList_GET_ITEM(items, k);
+        PyObject* text = PyTuple_GET_ITEM(pair, 0);
+        PyObject* value = PyTuple_GET_ITEM(pair, 1);
+        if (!PyUnicode_Check(text) || !PyLong_Check(value)) {
+            Py_DECREF(items); delete eng;
+            PyErr_SetString(PyExc_TypeError, "pieces must map strings to integer token IDs");
+            return nullptr;
+        }
+        long id = PyLong_AsLong(value);
+        if (PyErr_Occurred() || id < 0 || id > INT32_MAX) {
+            Py_DECREF(items); delete eng;
+            if (!PyErr_Occurred()) PyErr_SetString(PyExc_ValueError, "invalid token ID");
+            return nullptr;
+        }
+        dispatch_unicode(text, [&](auto reader, size_t n) {
+            if (n < 2) return;
+            uint32_t node = 0;
+            for (size_t i = 0; i < n; ++i) {
+                uint64_t key = (static_cast<uint64_t>(node) << 32) | reader(i);
+                auto edge = eng->edges.find(key);
+                if (edge == eng->edges.end()) {
+                    uint32_t next = static_cast<uint32_t>(eng->terminal.size());
+                    eng->terminal.push_back(-1);
+                    eng->edges.emplace(key, next);
+                    node = next;
+                } else node = edge->second;
+            }
+            int32_t& token = eng->terminal[node];
+            if (token < 0 || id < token) token = static_cast<int32_t>(id);
+        });
+    }
+    Py_DECREF(items);
+    PyObject* cap = PyCapsule_New(eng, "aicl.optimal", destroy_optimal);
+    if (!cap) delete eng;
+    return cap;
+}
+
+static PyObject* optimal_segment(const OptimalEngine* eng, const std::vector<uint32_t>& cps) {
+    const size_t n = cps.size();
+    std::vector<size_t> cost(n + 1, 0), next(n);
+    std::vector<int32_t> chosen(n), out;
+    for (size_t i = n; i-- > 0;) {
+        cost[i] = 1 + cost[i + 1];
+        chosen[i] = CP_BASE + static_cast<int32_t>(cps[i]);
+        next[i] = i + 1;
+        uint32_t node = 0;
+        for (size_t j = i; j < n; ++j) {
+            uint64_t key = (static_cast<uint64_t>(node) << 32) | cps[j];
+            auto edge = eng->edges.find(key);
+            if (edge == eng->edges.end()) break;
+            node = edge->second;
+            int32_t token = eng->terminal[node];
+            if (token >= 0 && 1 + cost[j + 1] < cost[i]) {
+                cost[i] = 1 + cost[j + 1];
+                chosen[i] = token;
+                next[i] = j + 1;
+            }
+        }
+    }
+    out.reserve(cost[0]);
+    for (size_t i = 0; i < n; i = next[i]) out.push_back(chosen[i]);
+    return int32_vec_to_pylist(out);
+}
+
+static PyObject* py_optimal_segment(PyObject*, PyObject* args) {
+    PyObject *cap, *text;
+    if (!PyArg_ParseTuple(args, "OO", &cap, &text)) return nullptr;
+    auto* eng = static_cast<OptimalEngine*>(PyCapsule_GetPointer(cap, "aicl.optimal"));
+    if (!eng) return nullptr;
+    if (!PyUnicode_Check(text)) {
+        PyErr_SetString(PyExc_TypeError, "text must be a string"); return nullptr;
+    }
+    std::vector<uint32_t> cps;
+    dispatch_unicode(text, [&](auto reader, size_t n) {
+        cps.resize(n);
+        for (size_t i = 0; i < n; ++i) cps[i] = reader(i);
+    });
+    return optimal_segment(eng, cps);
+}
+
+static PyObject* py_encode_optimal(PyObject*, PyObject* args) {
+    PyObject *s1_cap, *opt_cap, *text;
+    if (!PyArg_ParseTuple(args, "OOO", &s1_cap, &opt_cap, &text)) return nullptr;
+    auto* s1 = static_cast<Stage1Engine*>(PyCapsule_GetPointer(s1_cap, "aicl.stage1"));
+    auto* opt = static_cast<OptimalEngine*>(PyCapsule_GetPointer(opt_cap, "aicl.optimal"));
+    if (!s1 || !opt) return nullptr;
+    if (!PyUnicode_Check(text)) {
+        PyErr_SetString(PyExc_TypeError, "text must be a string"); return nullptr;
+    }
+    std::vector<uint32_t> cps;
+    size_t matches = 0, literals = 0;
+    dispatch_unicode(text, [&](auto reader, size_t n) {
+        s1->encode_impl(reader, n, cps, matches, literals, nullptr);
+    });
+    return optimal_segment(opt, cps);
+}
+
 static PyMethodDef NativeMethods[] = {
+    {"build_optimal", py_build_optimal, METH_VARARGS, "Build an experimental shortest-path index."},
+    {"optimal_segment", py_optimal_segment, METH_VARARGS, "Shortest-path segmentation of Stage 1 text."},
+    {"encode_optimal", py_encode_optimal, METH_VARARGS, "Opt-in fused shortest-path encoding."},
     {"build_stage1", py_build_stage1, METH_VARARGS, "Compile Stage 1 dictionary engine."},
     {"encode_stage1", py_encode_stage1, METH_VARARGS, "Fast Stage 1 encode."},
     {"decode_stage1", py_decode_stage1, METH_VARARGS, "Fast Stage 1 decode."},
