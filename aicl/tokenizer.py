@@ -31,6 +31,23 @@ DEFAULT_MERGE_BASE: int = 100000
 _PAIR_INDEX_CACHE: list[tuple[object, dict[tuple[int, int], tuple[int, int, int, int]]]] = []
 _EXPAND_CACHE: list[tuple[object, dict[int, str]]] = []
 _NATIVE_BPE_CACHE: list[tuple[object, int, int, object]] = []
+_NATIVE_OPTIMAL_CACHE: list[tuple[object, object]] = []
+
+
+def _native_optimal(merges: Mapping[int, Mapping[str, Any]]) -> object:
+    """Compile the opt-in shortest-path index from existing merge expansions."""
+    if _NATIVE is None or not hasattr(_NATIVE, "build_optimal"):
+        raise RuntimeError("optimal encoding requires the native extension")
+    for cached_merges, cap in _NATIVE_OPTIMAL_CACHE:
+        if cached_merges is merges:
+            return cap
+    pieces: dict[str, int] = {}
+    for token, piece in _expand_table(merges).items():
+        if piece:
+            pieces[piece] = min(token, pieces.get(piece, token))
+    cap = _NATIVE.build_optimal(pieces)
+    _NATIVE_OPTIMAL_CACHE.append((merges, cap))
+    return cap
 
 
 def _native_bpe(
@@ -582,10 +599,16 @@ class AICLTokenizer:
 
     Mirrors modern tokenizer ergonomics (``encode``, ``decode``, ``encode_batch``,
     ``decode_batch``, ``train``, ``save``) while using the native C++17 engine
-    when compiled and falling back transparently to pure Python.
+    when compiled and falling back transparently to pure Python. The default
+    ``mode="bpe"`` is unchanged. Experimental ``mode="optimal"`` requires the
+    native extension and minimizes token count using existing vocabulary IDs;
+    its token sequences can differ and need not be compatible with models
+    trained on the default encoder.
     """
 
-    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None) -> None:
+    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None, *, mode: str = "bpe") -> None:
+        if mode not in {"bpe", "optimal"}:
+            raise ValueError("mode must be 'bpe' or 'optimal'")
         if vocab is None:
             self.vocab: Mapping[str, Any] = load_tokenizer()
         elif isinstance(vocab, (str, Path)):
@@ -595,6 +618,7 @@ class AICLTokenizer:
         self._merges = self.vocab["merges"]
         self._merge_base = int(self.vocab.get("mergeBase", DEFAULT_MERGE_BASE))
         self._num_merges = int(self.vocab.get("numMerges", len(self._merges)))
+        self._optimal_cap = _native_optimal(self._merges) if mode == "optimal" else None
         self._s1_cap = _build_dict().get("_native") if _NATIVE is not None else None
         self._bpe_cap = (
             _native_bpe(self._merges, self._merge_base, self._num_merges)
@@ -614,6 +638,10 @@ class AICLTokenizer:
         """Encode raw text directly to Stage-2 BPE token IDs."""
 
         require_text(text, "text")
+        if self._optimal_cap is not None:
+            if self._s1_cap is None:
+                raise RuntimeError("optimal encoding requires the native Stage 1 engine")
+            return _NATIVE.encode_optimal(self._s1_cap, self._optimal_cap, text)
         if self._s1_cap is not None and self._bpe_cap is not None:
             return _NATIVE.encode_ids(self._s1_cap, self._bpe_cap, text)
         return encode_ids(text, self.vocab)
@@ -630,6 +658,8 @@ class AICLTokenizer:
 
         for text in texts:
             require_text(text, "text")
+        if self._optimal_cap is not None:
+            return [self.encode(text) for text in texts]
         if self._s1_cap is not None and self._bpe_cap is not None:
             return _NATIVE.encode_batch(self._s1_cap, self._bpe_cap, texts)
         return [encode_ids(t, self.vocab) for t in texts]

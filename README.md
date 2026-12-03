@@ -43,9 +43,9 @@
 
 > Total pipeline: **5.04×** (Stage 1 dictionary: 2.91×, Stage 2 BPE: 1.73×). Every result is lossless — `decode(encode(x)) === x`.
 
-### 🎯 The number that matters: *unseen* text
+### 🎯 Evaluation on development text
 
-Benchmarks mean nothing if the tokenizer memorized them. Below, **none** of the text was in training — 600 lines pulled from a 12.6M-line corpus the tokenizer never saw, plus 50 handcrafted probes:
+The following historical results cover 600 corpus lines and hand-written probes. These sets have been used during vocabulary development, and their provenance does not establish that they are disjoint from all training data. Treat them as validation, not an independent final test. Results below describe an earlier vocabulary and may differ from the packaged version.
 
 | Eval set | vs GPT-4o | Lossless |
 |---|---:|:---:|
@@ -56,7 +56,7 @@ Benchmarks mean nothing if the tokenizer memorized them. Below, **none** of the 
 | Held-out 50 probes (8 domains) | **1.20×** | ✅ |
 | ALL-CAPS rant (playground stress test) | **1.24×** | ✅ |
 
-> Evaluate it yourself: `uv run python scripts/eval_all.py` — 658 texts, structural sanity check, per-domain breakdown.
+> For the current packaged vocabulary, run `python scripts/benchmark_compression.py` with `tiktoken` installed. Add `--mode optimal` to evaluate the experimental native optimal encoder. Both modes compare each text independently with GPT-4o (`o200k_base`) and check exact AICL round trips. `uv run python scripts/eval_all.py` also checks vocabulary structure and reports per-domain AICL counts.
 
 ---
 
@@ -106,6 +106,27 @@ Build the optional C++17 native accelerator (`aicl._native`, falls back automati
 ```bash
 python setup.py build_ext --inplace
 ```
+
+The native extension also provides an experimental shortest-path encoder:
+
+```python
+optimal = AICLTokenizer(mode="optimal")
+ids = optimal.encode("SELECT * FROM users WHERE id = 42")
+assert optimal.decode(ids) == "SELECT * FROM users WHERE id = 42"
+```
+
+This mode can choose different token IDs than the default BPE encoder. Use the
+same vocabulary for encoding and decoding, and validate compatibility before
+using it with a model trained on the default tokenization. It requires the
+native extension and has additional index initialization and memory costs.
+
+The packaged book-and-code vocabulary extends v1.2 without changing its existing
+rules or IDs. Old v1.2 token streams remain decodable with the new vocabulary,
+but new encodings can contain IDs that an older vocabulary cannot decode.
+Token sequences can change, so existing model checkpoints must continue to use
+the tokenizer and vocabulary they were trained with unless compatibility is
+verified. The construction and validation details are in
+`research/union_corpus/README.md`.
 
 ### GPU-Accelerated & Indexed-CPU Training (`aicl.trainer`)
 

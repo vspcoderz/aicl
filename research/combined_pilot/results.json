@@ -1,0 +1,95 @@
+{
+  "candidate_vocab": "research/corpus_pilot/pilot_vocab.json",
+  "startup_seconds": 3.553423316001499,
+  "peak_rss_mib": 450.328125,
+  "candidate_vocab_expansion_mismatches": 0,
+  "scores": {
+    "bench8": {
+      "candidate_tokens": 153,
+      "pilot_bpe_tokens": 166,
+      "base_dp_tokens": 153,
+      "gpt4o_tokens": 427,
+      "roundtrip_failures": 0,
+      "stage1_mismatches": 0,
+      "worse_than_pilot_examples": 0,
+      "worse_than_base_dp_examples": 0,
+      "improved_over_pilot_examples": 7,
+      "improved_over_base_dp_examples": 0,
+      "new_id_occurrences": 0,
+      "different_from_pilot_examples": 8,
+      "packaged_decoder_failures": 0,
+      "examples": 8,
+      "ratio": 2.7908496732026142,
+      "evaluation_seconds": 0.03926586299894552
+    },
+    "heldout55": {
+      "candidate_tokens": 1277,
+      "pilot_bpe_tokens": 1292,
+      "base_dp_tokens": 1280,
+      "gpt4o_tokens": 1703,
+      "roundtrip_failures": 0,
+      "stage1_mismatches": 0,
+      "worse_than_pilot_examples": 0,
+      "worse_than_base_dp_examples": 0,
+      "improved_over_pilot_examples": 12,
+      "improved_over_base_dp_examples": 3,
+      "new_id_occurrences": 10,
+      "different_from_pilot_examples": 41,
+      "packaged_decoder_failures": 10,
+      "examples": 55,
+      "ratio": 1.3335943617854347,
+      "evaluation_seconds": 0.03949715700036904
+    },
+    "unseen600": {
+      "candidate_tokens": 18453,
+      "pilot_bpe_tokens": 18598,
+      "base_dp_tokens": 18567,
+      "gpt4o_tokens": 24703,
+      "roundtrip_failures": 0,
+      "stage1_mismatches": 0,
+      "worse_than_pilot_examples": 0,
+      "worse_than_base_dp_examples": 0,
+      "improved_over_pilot_examples": 118,
+      "improved_over_base_dp_examples": 85,
+      "new_id_occurrences": 421,
+      "different_from_pilot_examples": 407,
+      "packaged_decoder_failures": 227,
+      "examples": 600,
+      "ratio": 1.3386983146371865,
+      "evaluation_seconds": 0.5166802990006545
+    }
+  },
+  "warm_10000_chars": {
+    "combined_python_dp": {
+      "median_ms": 20.26557600038359,
+      "samples_ms": [
+        17.871686000944464,
+        20.539756000289344,
+        30.132821999359294,
+        19.765118000577786,
+        19.991396000477835,
+        19.955986999775632,
+        18.68893899882096,
+        23.790524999640184,
+        24.995953999678022,
+        23.46927099824825
+      ]
+    },
+    "pilot_native_bpe": {
+      "median_ms": 0.5647099997077021,
+      "samples_ms": [
+        0.7934080003906274,
+        0.626815999567043,
+        0.6113109993748367,
+        0.49757799934013747,
+        0.34292099917365704,
+        0.33466700006101746,
+        0.3246790001867339,
+        0.5181090000405675,
+        0.9456659990974003,
+        0.729346000298392
+      ]
+    }
+  },
+  "population_note": "Reused validation, not independent final test; candidate vocabulary required for new IDs."
+}
