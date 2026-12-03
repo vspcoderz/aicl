@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -67,7 +68,7 @@ class TokenizerTests(unittest.TestCase):
 
     def test_packaged_vocabulary_golden_and_pipeline(self) -> None:
         vocab = aicl.load_tokenizer()
-        self.assertEqual(vocab["numMerges"], 178213)
+        self.assertEqual(vocab["numMerges"], 187565)
         self.assertEqual(vocab["maxTokenLength"], 14)
         source = "The quick brown fox jumps over the lazy dog"
         encoded = aicl.encode(source)["output"]
@@ -78,6 +79,25 @@ class TokenizerTests(unittest.TestCase):
         self.assertLessEqual(len(ids), len(legacy_v11_ids))
         self.assertEqual(aicl.detokenize(ids, vocab), encoded)
         self.assertEqual(aicl.decode(aicl.detokenize(ids, vocab))["output"], source)
+
+    def test_v12_rule_prefix_and_old_id_streams(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        copies = [root / "aicl/data/vocab.json", root / "tokenizer/vocab.json", root / "docs/tokenizer/vocab.json"]
+        original = copies[0].read_bytes()
+        for copy in copies[1:]:
+            self.assertEqual(copy.read_bytes(), original)
+        rules = json.loads(original)["merges"][:178213]
+        encoded = json.dumps(rules, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.assertEqual(hashlib.sha256(encoded).hexdigest(), "9ca6409c83dbefd8ba7239ebf044d2fdcd0ecccf03abc07f70d6a92bab8a2a26")
+        tokenizer = aicl.AICLTokenizer()
+        legacy = [
+            ("SELECT * FROM users WHERE id = 42;", [263044, 262966, 192557, 17826823]),
+            ("The quick brown fox jumps over the lazy dog", [154083, 263191, 263193, 263093, 263196]),
+            ("Unicode: café 🚀 and literal PUA \ue000", [17870396, 184612, 262987, 16905856, 17762264, 106117, 17784382, 100047, 16834560, 16834560]),
+        ]
+        for text, ids in legacy:
+            with self.subTest(text=text):
+                self.assertEqual(tokenizer.decode(ids), text)
 
     def test_tokenize_with_map_keeps_single_pass_output(self) -> None:
         vocab = aicl.load_tokenizer()

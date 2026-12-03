@@ -120,6 +120,14 @@ same vocabulary for encoding and decoding, and validate compatibility before
 using it with a model trained on the default tokenization. It requires the
 native extension and has additional index initialization and memory costs.
 
+The packaged book-and-code vocabulary extends v1.2 without changing its existing
+rules or IDs. Old v1.2 token streams remain decodable with the new vocabulary,
+but new encodings can contain IDs that an older vocabulary cannot decode.
+Token sequences can change, so existing model checkpoints must continue to use
+the tokenizer and vocabulary they were trained with unless compatibility is
+verified. The construction and validation details are in
+`research/union_corpus/README.md`.
+
 ### GPU-Accelerated & Indexed-CPU Training (`aicl.trainer`)
 
 ```python
