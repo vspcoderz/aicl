@@ -1,0 +1,96 @@
+{
+  "vocab": "aicl/data/vocab.json",
+  "startup_seconds": 1.3539767790007318,
+  "peak_rss_mib": 299.27734375,
+  "vocab_expansion_mismatches": 0,
+  "unique_expansions": 178213,
+  "token_lengths": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "scores": {
+    "bench8": {
+      "examples": 8,
+      "candidate_tokens": 153,
+      "baseline_tokens": 166,
+      "gpt4o_tokens": 427,
+      "ratio": 2.7908496732026142,
+      "baseline_ratio": 2.572289156626506,
+      "roundtrip_failures": 0,
+      "stage1_mismatches": 0,
+      "worse_examples": 0,
+      "improved_examples": 7,
+      "evaluation_seconds": 0.006149790000563371
+    },
+    "heldout55": {
+      "examples": 55,
+      "candidate_tokens": 1280,
+      "baseline_tokens": 1296,
+      "gpt4o_tokens": 1703,
+      "ratio": 1.33046875,
+      "baseline_ratio": 1.314043209876543,
+      "roundtrip_failures": 0,
+      "stage1_mismatches": 0,
+      "worse_examples": 0,
+      "improved_examples": 12,
+      "evaluation_seconds": 0.013561832000050345
+    },
+    "unseen600": {
+      "examples": 600,
+      "candidate_tokens": 18567,
+      "baseline_tokens": 18706,
+      "gpt4o_tokens": 24703,
+      "ratio": 1.3304788064846234,
+      "baseline_ratio": 1.3205923233187213,
+      "roundtrip_failures": 0,
+      "stage1_mismatches": 0,
+      "worse_examples": 0,
+      "improved_examples": 115,
+      "evaluation_seconds": 0.2628864150010486
+    }
+  },
+  "warm_10000_chars": {
+    "optimal": {
+      "median_ms": 21.042703499006166,
+      "samples_ms": [
+        17.59167999989586,
+        18.916143000751617,
+        21.083378998810076,
+        18.217729000753025,
+        17.718798999339924,
+        21.002027999202255,
+        23.409723000440863,
+        24.558918999900925,
+        24.232814999777474,
+        24.955283999588573
+      ]
+    },
+    "baseline_native": {
+      "median_ms": 0.5091140001241001,
+      "samples_ms": [
+        1.145442000051844,
+        0.8416319997195387,
+        0.548213998627034,
+        0.48666499969840515,
+        0.4898250008409377,
+        0.47592400005669333,
+        0.580107000132557,
+        0.4799900016223546,
+        0.5284029994072625,
+        0.48051600060716737
+      ]
+    }
+  },
+  "population_note": "All splits are validation sets, not untouched final tests."
+}
