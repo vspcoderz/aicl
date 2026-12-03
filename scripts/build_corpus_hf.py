@@ -53,7 +53,10 @@ def _write_text(handle: Any, text: str, max_example_bytes: int) -> int:
         return 0
     encoded = text.encode("utf-8", errors="ignore")
     if len(encoded) > max_example_bytes:
-        encoded = encoded[:max_example_bytes]
+        # Never leave a partial UTF-8 sequence at the end of a capped example.
+        encoded = encoded[:max_example_bytes].decode("utf-8", errors="ignore").encode("utf-8")
+    if not encoded:
+        return 0
     handle.write(encoded)
     handle.write(b"\n\n")
     return len(encoded) + 2
@@ -125,6 +128,8 @@ def _collect(category: str, stream: Iterator[str], target: int, handle: Any, max
     print(f"\n\n=== {category.upper()} target: {_mb(target):.1f} MB ===")
     written = 0
     examples = 0
+    if target <= 0:
+        return written, examples
     for text in stream:
         written += _write_text(handle, text, max_example_bytes)
         examples += 1
