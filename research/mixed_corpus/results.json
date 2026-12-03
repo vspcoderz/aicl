@@ -1,0 +1,266 @@
+{
+  "evaluations": {
+    "candidate": {
+      "benchmark": {
+        "bench8": {
+          "examples": 8,
+          "aicl_tokens": 166,
+          "gpt4o_tokens": 427,
+          "gpt4o_per_aicl": 2.572289156626506,
+          "roundtrip_failures": 0
+        },
+        "heldout55": {
+          "examples": 55,
+          "aicl_tokens": 1273,
+          "gpt4o_tokens": 1703,
+          "gpt4o_per_aicl": 1.3377847604084838,
+          "roundtrip_failures": 0
+        },
+        "unseen600": {
+          "examples": 600,
+          "aicl_tokens": 18627,
+          "gpt4o_tokens": 24703,
+          "gpt4o_per_aicl": 1.3261931604659902,
+          "roundtrip_failures": 0
+        },
+        "unseen_domains": {
+          "english": {
+            "examples": 150,
+            "aicl_tokens": 7844,
+            "gpt4o_tokens": 10625,
+            "gpt4o_per_aicl": 1.3545385007649158,
+            "roundtrip_failures": 0
+          },
+          "code": {
+            "examples": 150,
+            "aicl_tokens": 3790,
+            "gpt4o_tokens": 4945,
+            "gpt4o_per_aicl": 1.304749340369393,
+            "roundtrip_failures": 0
+          },
+          "sql": {
+            "examples": 150,
+            "aicl_tokens": 3251,
+            "gpt4o_tokens": 4241,
+            "gpt4o_per_aicl": 1.304521685635189,
+            "roundtrip_failures": 0
+          },
+          "markdown": {
+            "examples": 150,
+            "aicl_tokens": 3742,
+            "gpt4o_tokens": 4892,
+            "gpt4o_per_aicl": 1.3073222875467665,
+            "roundtrip_failures": 0
+          }
+        }
+      },
+      "extra": {
+        "pilot_book_validation": {
+          "examples": 2049,
+          "aicl_tokens": 125194,
+          "gpt4o_tokens": 150859,
+          "gpt4o_per_aicl": 1.2050018371487452,
+          "roundtrip_failures": 0
+        },
+        "source_python": {
+          "examples": 150,
+          "aicl_tokens": 31804,
+          "gpt4o_tokens": 47107,
+          "gpt4o_per_aicl": 1.4811658910828827,
+          "roundtrip_failures": 0
+        },
+        "source_documentation": {
+          "examples": 150,
+          "aicl_tokens": 31138,
+          "gpt4o_tokens": 39918,
+          "gpt4o_per_aicl": 1.2819705825679235,
+          "roundtrip_failures": 0
+        },
+        "source_sqlite": {
+          "examples": 150,
+          "aicl_tokens": 37687,
+          "gpt4o_tokens": 52885,
+          "gpt4o_per_aicl": 1.4032690317616154,
+          "roundtrip_failures": 0
+        }
+      }
+    },
+    "baseline": {
+      "benchmark": {
+        "bench8": {
+          "examples": 8,
+          "aicl_tokens": 166,
+          "gpt4o_tokens": 427,
+          "gpt4o_per_aicl": 2.572289156626506,
+          "roundtrip_failures": 0
+        },
+        "heldout55": {
+          "examples": 55,
+          "aicl_tokens": 1296,
+          "gpt4o_tokens": 1703,
+          "gpt4o_per_aicl": 1.314043209876543,
+          "roundtrip_failures": 0
+        },
+        "unseen600": {
+          "examples": 600,
+          "aicl_tokens": 18706,
+          "gpt4o_tokens": 24703,
+          "gpt4o_per_aicl": 1.3205923233187213,
+          "roundtrip_failures": 0
+        },
+        "unseen_domains": {
+          "english": {
+            "examples": 150,
+            "aicl_tokens": 7856,
+            "gpt4o_tokens": 10625,
+            "gpt4o_per_aicl": 1.352469450101833,
+            "roundtrip_failures": 0
+          },
+          "code": {
+            "examples": 150,
+            "aicl_tokens": 3797,
+            "gpt4o_tokens": 4945,
+            "gpt4o_per_aicl": 1.302343955754543,
+            "roundtrip_failures": 0
+          },
+          "sql": {
+            "examples": 150,
+            "aicl_tokens": 3305,
+            "gpt4o_tokens": 4241,
+            "gpt4o_per_aicl": 1.2832072617246597,
+            "roundtrip_failures": 0
+          },
+          "markdown": {
+            "examples": 150,
+            "aicl_tokens": 3748,
+            "gpt4o_tokens": 4892,
+            "gpt4o_per_aicl": 1.305229455709712,
+            "roundtrip_failures": 0
+          }
+        }
+      },
+      "extra": {
+        "pilot_book_validation": {
+          "examples": 2049,
+          "aicl_tokens": 127218,
+          "gpt4o_tokens": 150859,
+          "gpt4o_per_aicl": 1.185830621452939,
+          "roundtrip_failures": 0
+        },
+        "source_python": {
+          "examples": 150,
+          "aicl_tokens": 38752,
+          "gpt4o_tokens": 47107,
+          "gpt4o_per_aicl": 1.215601775392238,
+          "roundtrip_failures": 0
+        },
+        "source_documentation": {
+          "examples": 150,
+          "aicl_tokens": 36958,
+          "gpt4o_tokens": 39918,
+          "gpt4o_per_aicl": 1.0800909140104984,
+          "roundtrip_failures": 0
+        },
+        "source_sqlite": {
+          "examples": 150,
+          "aicl_tokens": 49713,
+          "gpt4o_tokens": 52885,
+          "gpt4o_per_aicl": 1.0638062478627321,
+          "roundtrip_failures": 0
+        }
+      }
+    },
+    "pilot": {
+      "benchmark": {
+        "bench8": {
+          "examples": 8,
+          "aicl_tokens": 166,
+          "gpt4o_tokens": 427,
+          "gpt4o_per_aicl": 2.572289156626506,
+          "roundtrip_failures": 0
+        },
+        "heldout55": {
+          "examples": 55,
+          "aicl_tokens": 1292,
+          "gpt4o_tokens": 1703,
+          "gpt4o_per_aicl": 1.318111455108359,
+          "roundtrip_failures": 0
+        },
+        "unseen600": {
+          "examples": 600,
+          "aicl_tokens": 18598,
+          "gpt4o_tokens": 24703,
+          "gpt4o_per_aicl": 1.3282611033444456,
+          "roundtrip_failures": 0
+        },
+        "unseen_domains": {
+          "english": {
+            "examples": 150,
+            "aicl_tokens": 7804,
+            "gpt4o_tokens": 10625,
+            "gpt4o_per_aicl": 1.36148129164531,
+            "roundtrip_failures": 0
+          },
+          "code": {
+            "examples": 150,
+            "aicl_tokens": 3772,
+            "gpt4o_tokens": 4945,
+            "gpt4o_per_aicl": 1.3109756097560976,
+            "roundtrip_failures": 0
+          },
+          "sql": {
+            "examples": 150,
+            "aicl_tokens": 3294,
+            "gpt4o_tokens": 4241,
+            "gpt4o_per_aicl": 1.2874924104432302,
+            "roundtrip_failures": 0
+          },
+          "markdown": {
+            "examples": 150,
+            "aicl_tokens": 3728,
+            "gpt4o_tokens": 4892,
+            "gpt4o_per_aicl": 1.3122317596566524,
+            "roundtrip_failures": 0
+          }
+        }
+      },
+      "extra": {
+        "pilot_book_validation": {
+          "examples": 2049,
+          "aicl_tokens": 119962,
+          "gpt4o_tokens": 150859,
+          "gpt4o_per_aicl": 1.2575565595771994,
+          "roundtrip_failures": 0
+        },
+        "source_python": {
+          "examples": 150,
+          "aicl_tokens": 38610,
+          "gpt4o_tokens": 47107,
+          "gpt4o_per_aicl": 1.22007252007252,
+          "roundtrip_failures": 0
+        },
+        "source_documentation": {
+          "examples": 150,
+          "aicl_tokens": 36742,
+          "gpt4o_tokens": 39918,
+          "gpt4o_per_aicl": 1.0864405857057318,
+          "roundtrip_failures": 0
+        },
+        "source_sqlite": {
+          "examples": 150,
+          "aicl_tokens": 49451,
+          "gpt4o_tokens": 52885,
+          "gpt4o_per_aicl": 1.0694424784129744,
+          "roundtrip_failures": 0
+        }
+      }
+    }
+  },
+  "training_chunks": 9352,
+  "appended_rules": 5000,
+  "roundtrip_failures_all_models": 0,
+  "prefix_preserved": true,
+  "suffix_replay_samples": 100,
+  "elapsed_seconds": 8.590504147000047,
+  "vocab_sha256": "a41435353ba6b157cbc6f73732e311ed80fab86c1f5be64a96078f6d82d20438"
+}

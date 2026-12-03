@@ -1,0 +1,35 @@
+{
+  "total_pilot_training_characters": 4822057,
+  "budget_characters": 4822057,
+  "quotas": {
+    "book": 2411028,
+    "python": 803676,
+    "documentation": 803676,
+    "sqlite": 803676
+  },
+  "actual_train_characters": {
+    "book": 2410991,
+    "sqlite": 803643,
+    "python": 803666,
+    "documentation": 803644
+  },
+  "heldout_chunks": {
+    "sqlite": 150,
+    "documentation": 150,
+    "python": 150
+  },
+  "training_chunks": {
+    "book": 7154,
+    "sqlite": 754,
+    "python": 725,
+    "documentation": 719
+  },
+  "training_documents": 510,
+  "heldout_documents": 63,
+  "removals": {
+    "train_protected_overlap": 2032
+  },
+  "document_split": "SHA256(aicl-mixed-v1:<source/path>) mod 10 = 0 heldout; other buckets train",
+  "chunking": "source files truncated to 15000 characters; line-preserving chunks at most 1200 characters; minimum 80 characters",
+  "limitations": "File split and exact/12-word chunk filters do not eliminate short overlaps, paraphrases, duplicates split across different files, or overlap with original v1.2 training. Fixed benchmarks and pilot-book validation are reused."
+}
