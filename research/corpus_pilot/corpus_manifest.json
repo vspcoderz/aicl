@@ -1,0 +1,2434 @@
+{
+  "source": "https://huggingface.co/datasets/common-pile/project_gutenberg",
+  "revision": "01dc90a5002f8977c7fb03a372c14bca29c65cf1",
+  "source_shard": "v0/documents/00000_pg.jsonl.gz",
+  "license": "Public Domain per source metadata; check jurisdiction and source metadata caveats",
+  "split": "SHA-256(aicl-gutenberg-v1:<book-id>) mod 100: 0-9 test, 10-19 validation, 20-99 train",
+  "books_requested": 400,
+  "max_chars_per_book": 15000,
+  "documents": [
+    {
+      "id": "1",
+      "title": "The Declaration of Independence of the United States of America",
+      "sha256_normalized_full": "e2ff5999b762ee2904147ce9b6c7aa980dd0626b40e9913f721821695de24c2d",
+      "split": "train"
+    },
+    {
+      "id": "10",
+      "title": "The King James Version of the Bible",
+      "sha256_normalized_full": "191dbd19c7367ac7a445dd1970f86ba0edac3478991150ad7194edd69b706c7f",
+      "split": "test"
+    },
+    {
+      "id": "100",
+      "title": "The Complete Works of William Shakespeare",
+      "sha256_normalized_full": "7899a89a4cfabc9c188b7241217c1a184164fd5c329f3057d5ff393bbfb78276",
+      "split": "train"
+    },
+    {
+      "id": "1000",
+      "title": "La Divina Commedia di Dante: Complete",
+      "sha256_normalized_full": "a850ecfbd4438a6918b9c77c0c84ae3d5151e1bf7551d51214a0cd99ff44ef34",
+      "split": "test"
+    },
+    {
+      "id": "10000",
+      "title": "The Magna Carta",
+      "sha256_normalized_full": "5bc83136c009417d1ac9eb5c2214990019982491785cccf228feab45e00a1912",
+      "split": "train"
+    },
+    {
+      "id": "10001",
+      "title": "Apocolocyntosis",
+      "sha256_normalized_full": "cdc370c89c60c956bce24b739d6db3f16f2674e6d8d58828c365b897e9898c4b",
+      "split": "test"
+    },
+    {
+      "id": "10002",
+      "title": "The House on the Borderland",
+      "sha256_normalized_full": "0772c6a7d0dd15b41941ec1eaee8aef45e7c9aef8dfd216283d0c12c64746606",
+      "split": "train"
+    },
+    {
+      "id": "10003",
+      "title": "My First Years as a Frenchwoman, 1876-1879",
+      "sha256_normalized_full": "0d1761890332a74c0ece836fc6eb01035f2c84356ad32c05ef5d405b50302a44",
+      "split": "train"
+    },
+    {
+      "id": "10004",
+      "title": "The Warriors",
+      "sha256_normalized_full": "2c30c3b0201d11d3002c0a7f9119e373c4b946126b7818c059214601b0a82429",
+      "split": "train"
+    },
+    {
+      "id": "10005",
+      "title": "A Voyage to the Moon\r\nWith Some Account of the Manners and Customs, Science and Philosophy, of the People of Morosofia, and Other Lunarians",
+      "sha256_normalized_full": "a926f26de2772be0a1ddcd44a5224bae5ce7bb82ca85e3aa98dee882eddc1f65",
+      "split": "train"
+    },
+    {
+      "id": "10006",
+      "title": "La Fiammetta",
+      "sha256_normalized_full": "cc73a4792d61c24ac1cc431c25d470783aacdbb5d4646071dba9f2978d42f4e4",
+      "split": "test"
+    },
+    {
+      "id": "10007",
+      "title": "Carmilla",
+      "sha256_normalized_full": "fabd90fb890289f2f2cb002ef7f395edc5d2aad945ed95f04e700a4ffff640f8",
+      "split": "train"
+    },
+    {
+      "id": "10008",
+      "title": "The Mystery",
+      "sha256_normalized_full": "859845488d95397a9d0144fe5dba4b193a657504dcba79189d07a8291f01c48b",
+      "split": "train"
+    },
+    {
+      "id": "10009",
+      "title": "Wild Northern Scenes; Or, Sporting Adventures with the Rifle and the Rod",
+      "sha256_normalized_full": "c835cff9ec2f2e98c6ca8121dc2a05947bf6cf9b39a324d3a6f28c5ac65e5008",
+      "split": "validation"
+    },
+    {
+      "id": "1001",
+      "title": "Divine Comedy, Longfellow's Translation, Hell",
+      "sha256_normalized_full": "99732dc227fb6e92b074bc0aa314e77e87ccc5ded3612c8c24c80885eb81ef06",
+      "split": "train"
+    },
+    {
+      "id": "10010",
+      "title": "The Eulogies of Howard: A Vision",
+      "sha256_normalized_full": "15c3f424fe8ec609eae7c98a90c82a7ddee1afe5e848769b65567ed522665b1c",
+      "split": "train"
+    },
+    {
+      "id": "10011",
+      "title": "365 Foreign Dishes\r\nA Foreign Dish for Every Day in the Year",
+      "sha256_normalized_full": "65ebdbb902e35dd19c689a9fe0ee9fb82c2e2b75c7f76f36c12aa0429162b57f",
+      "split": "validation"
+    },
+    {
+      "id": "10012",
+      "title": "The Mountains of California",
+      "sha256_normalized_full": "9b413b37d045084ca2322fd66a6f282b0c6b05decc3401e7ca9fb6a56f2643f7",
+      "split": "train"
+    },
+    {
+      "id": "10013",
+      "title": "Punchinello, Volume 1, No. 09, May 28, 1870",
+      "sha256_normalized_full": "4c48b4eec9c9b1b156579384070dcc036ce65e28320d5d6a20e988951a961b7f",
+      "split": "train"
+    },
+    {
+      "id": "10014",
+      "title": "Punchinello, Volume 1, No. 18, July 30, 1870",
+      "sha256_normalized_full": "be3dfbd7d48ed5d2ae51824e04d5222a017aac03b1f5f97806ed4c2fe4c3c996",
+      "split": "train"
+    },
+    {
+      "id": "10015",
+      "title": "Punchinello, Volume 1, No. 19, August 6, 1870",
+      "sha256_normalized_full": "101a9e56946ae876626988ffaf90e236d3c415d54af667f7a24432275a640701",
+      "split": "train"
+    },
+    {
+      "id": "10016",
+      "title": "Punchinello, Volume 1, No. 21, August 20, 1870",
+      "sha256_normalized_full": "a16c948152e09100bedf6f8876b324357928ebffcaf5a95acb82ff04200320a9",
+      "split": "test"
+    },
+    {
+      "id": "10017",
+      "title": "Punchinello, Volume 1, No. 23,  September 3, 1870",
+      "sha256_normalized_full": "4e481f461b4683541233e3cce5574acb2f6baaa6522b6bc0043d6c51cb28996c",
+      "split": "train"
+    },
+    {
+      "id": "10018",
+      "title": "Punchinello, Volume 1, No. 05,  April 30, 1870",
+      "sha256_normalized_full": "39f4c2c048a4e2a03b8b08a666d425fa4073ba7c407202c7ecbbf653b7c7baea",
+      "split": "train"
+    },
+    {
+      "id": "10019",
+      "title": "Punchinello, Volume 1, No. 22, August 27, 1870",
+      "sha256_normalized_full": "da1545d2c77acbce944c58889b6698a65a1694914181940a3c4eb6639a7c22b3",
+      "split": "train"
+    },
+    {
+      "id": "1002",
+      "title": "Divine Comedy, Longfellow's Translation, Purgatory",
+      "sha256_normalized_full": "6877cabaab582376e80e022a4d6c6207394effae5c24c25584e1c30c9478d723",
+      "split": "train"
+    },
+    {
+      "id": "10020",
+      "title": "The Strand Magazine: Vol. 07, Issue 37, January, 1894.\r\nAn Illustrated Monthly",
+      "sha256_normalized_full": "80caa67f8e6631350945c0ee09f70979ab1750fcbcead9150fe078633442f412",
+      "split": "test"
+    },
+    {
+      "id": "10021",
+      "title": "Tenterhooks",
+      "sha256_normalized_full": "63a9a071040a9e964740f5960fea01d33436be523282aae93c21f33ff960c1cd",
+      "split": "train"
+    },
+    {
+      "id": "10022",
+      "title": "White Queen of the Cannibals: the Story of Mary Slessor of Calabar",
+      "sha256_normalized_full": "715d2ecedeb2751ab14422f8e3beecc6d56867ebcd6d0ea7f378b4b1101179e4",
+      "split": "test"
+    },
+    {
+      "id": "10023",
+      "title": "There's Pippins and Cheese to Come",
+      "sha256_normalized_full": "7f0c4c22607c6535746bfe733f52b0ce8648f730058f15dcb8098be57a757197",
+      "split": "test"
+    },
+    {
+      "id": "10024",
+      "title": "Beneath the Banner: Being Narratives of Noble Lives and Brave Deeds",
+      "sha256_normalized_full": "a03f355a2449f2a55cbd86b8f2c4a7b7f888cf26a7622baecd305c665f889a5a",
+      "split": "train"
+    },
+    {
+      "id": "10025",
+      "title": "Gaslight Sonatas",
+      "sha256_normalized_full": "fc4e13f8ca76496e4634b48b2829a6a9dc9b5527d1b6e1bbc8a26552e5c2450d",
+      "split": "train"
+    },
+    {
+      "id": "10026",
+      "title": "The Mirror of Literature, Amusement, and Instruction. Volume 10, No. 268, August 11, 1827",
+      "sha256_normalized_full": "c4cad545f74b54ce4654b81d79ee8dcd00de196912b9f6f8e22f35855fd7a7b0",
+      "split": "train"
+    },
+    {
+      "id": "10027",
+      "title": "The Triple Alliance, Its Trials and Triumphs",
+      "sha256_normalized_full": "dfd2654b049a547edb76996f48062c7cfb885c6b732b7501647a9724a796e085",
+      "split": "validation"
+    },
+    {
+      "id": "10028",
+      "title": "Spalding's Official Baseball Guide - 1913",
+      "sha256_normalized_full": "690697b377a55f8951c33e5554cb362a6041f6e1806d529ad96219a3214d969e",
+      "split": "train"
+    },
+    {
+      "id": "10029",
+      "title": "The Hunt Ball Mystery",
+      "sha256_normalized_full": "9c7f15b7a172d33ef6d0399680ab08524704b44f65a08f14d49ec815e4d14cd7",
+      "split": "train"
+    },
+    {
+      "id": "1003",
+      "title": "Divine Comedy, Longfellow's Translation, Paradise",
+      "sha256_normalized_full": "2de6acaf5d881cd1983d493ee2346ca2fe7117793da491c2cda620f051c4f634",
+      "split": "train"
+    },
+    {
+      "id": "10030",
+      "title": "The Life of Hon. William F. Cody, Known as Buffalo Bill, the Famous Hunter, Scout and Guide\r\nAn Autobiography",
+      "sha256_normalized_full": "cbfbfb4e4a94bce70d3c50c0794b39632ca90d6cbf3664e98681970fda7d293f",
+      "split": "train"
+    },
+    {
+      "id": "10031",
+      "title": "The Complete Poetical Works of Edgar Allan Poe\r\nIncluding Essays on Poetry",
+      "sha256_normalized_full": "a74ff4d6e75d9a37fdcf37d8e1732aa2e12892aa23f54243b579063f6289db90",
+      "split": "train"
+    },
+    {
+      "id": "10032",
+      "title": "Punchinello, Volume 1, No. 24, September 10, 1870",
+      "sha256_normalized_full": "1fb1f88a468c79a49bfe21f7bf62ff8f0b803051686e5cc2b4f9f35f4c08e8c5",
+      "split": "train"
+    },
+    {
+      "id": "10033",
+      "title": "Punchinello, Volume 1, No. 25, September 17, 1870",
+      "sha256_normalized_full": "f10311510036bec16eb015053fbdb19e91421355390487c391d2c1bc237ae1f7",
+      "split": "train"
+    },
+    {
+      "id": "10034",
+      "title": "Punchinello, Volume 1, No. 26, September 24, 1870",
+      "sha256_normalized_full": "d0c004975a4ebc19784533a655d7e9213b7f0d1ffb9437548ae1c981e7fefcc4",
+      "split": "train"
+    },
+    {
+      "id": "10035",
+      "title": "Punchinello, Volume 2, No. 27, October 1, 1870",
+      "sha256_normalized_full": "ce567c6c4644daa3eded02323ffeb98b42a6f08775664d03a6ca94a4675526fc",
+      "split": "train"
+    },
+    {
+      "id": "10036",
+      "title": "Punchinello, Volume 2, No. 28, October 8, 1870",
+      "sha256_normalized_full": "74a303ebba773c4ffa3ecdd38bab1d42b32bb3e8ab9dd1f04c68efa35951db00",
+      "split": "train"
+    },
+    {
+      "id": "10037",
+      "title": "A Beautiful Possibility",
+      "sha256_normalized_full": "3670d4e71da4cee97a0502e9d1dd8b9e6f55a5b95a8f0fd9f907e880d70263cf",
+      "split": "train"
+    },
+    {
+      "id": "10038",
+      "title": "The Magnetic North",
+      "sha256_normalized_full": "3a8ebc702b0878c3abc779aae67229b92a592ef2f75ac0784b8478785bdf62e3",
+      "split": "train"
+    },
+    {
+      "id": "10039",
+      "title": "The Works of Aphra Behn, Volume III",
+      "sha256_normalized_full": "39f9f737c8170b0971084506844ec8319a41718191a1aa3ba4672684318e2383",
+      "split": "train"
+    },
+    {
+      "id": "1004",
+      "title": "Divine Comedy, Longfellow's Translation, Complete",
+      "sha256_normalized_full": "1854d0113710c8ce430848db4d9c428e1e15851a7c2c9c680b83ccd075972dac",
+      "split": "test"
+    },
+    {
+      "id": "10040",
+      "title": "Aleutian Indian and English Dictionary\r\nCommon Words in the Dialects of the Aleutian Indian Language as Spoken by the Oogashik, Egashik, Anangashuk and Misremie Tribes Around Sulima River and Neighboring Parts of the Alaska Peninsula",
+      "sha256_normalized_full": "0d119a08dc86c0a8512325792e60ba00f222a9b2fb139179bc2f32b46e395078",
+      "split": "validation"
+    },
+    {
+      "id": "10041",
+      "title": "The Rivet in Grandfather's Neck: A Comedy of Limitations",
+      "sha256_normalized_full": "d16f06cb3d314898cc32ceb5bb775c6e703aaab6dc90852bbc7ee2cfad240f45",
+      "split": "validation"
+    },
+    {
+      "id": "10042",
+      "title": "The Child Under Eight",
+      "sha256_normalized_full": "fb8a196079e170c22b79353229acd4ff5683e2e11b57e7c16265c2c0f1de1109",
+      "split": "test"
+    },
+    {
+      "id": "10043",
+      "title": "Klondyke Nuggets: A Brief Description of the Great Gold Regions in the Northwest",
+      "sha256_normalized_full": "bfea275d4bc9dc4a12fbf4b48e20b8f5344635b7e2e8944709e5ebf23649ee6b",
+      "split": "test"
+    },
+    {
+      "id": "10044",
+      "title": "The Father of British Canada: a Chronicle of Carleton",
+      "sha256_normalized_full": "18ab42dd3b13b4fd794ea1b98daecc7630a2c683df48a7fd1c39281bcfac8df5",
+      "split": "validation"
+    },
+    {
+      "id": "10045",
+      "title": "Dave Darrin's Second Year at Annapolis\nOr, Two Midshipmen as Naval Academy \"Youngsters\"",
+      "sha256_normalized_full": "35c7e108478ec981cfdd21c562e840c19e336d74002309ca2e429b1ae9c5fd7f",
+      "split": "test"
+    },
+    {
+      "id": "10046",
+      "title": "Salute to Adventurers",
+      "sha256_normalized_full": "69be91c0e85c0ac61f928c078c80c72ff47e718f650537ee41de3f0f18044a58",
+      "split": "train"
+    },
+    {
+      "id": "10047",
+      "title": "Punchinello, Volume 2, No. 29, October 15, 1870",
+      "sha256_normalized_full": "c536edfe17bffd37c50104fe452572740ef21d0b7625254c0d2d9b218d4d720f",
+      "split": "train"
+    },
+    {
+      "id": "10048",
+      "title": "Billie Bradley and Her Inheritance; Or, The Queer Homestead at Cherry Corners",
+      "sha256_normalized_full": "183940fbb39d232e2fe2c8052cdf07c9a8c731772342510beec1371d11b93427",
+      "split": "train"
+    },
+    {
+      "id": "10049",
+      "title": "Old Lady Mary: A Story of the Seen and the Unseen",
+      "sha256_normalized_full": "fa222b156c6744202fa1b1bfcb4b498d4d3b79b2702c9db16fb9cf08a9952d90",
+      "split": "validation"
+    },
+    {
+      "id": "1005",
+      "title": "Divine Comedy, Cary's Translation, Hell",
+      "sha256_normalized_full": "a66447372adc3950dcb67b7a2509a289226725d39124e7929d856b1e75ae72da",
+      "split": "train"
+    },
+    {
+      "id": "10050",
+      "title": "A Little Pilgrim: Stories of the Seen and the Unseen",
+      "sha256_normalized_full": "657894c180af53f9e8a9ea52d805a443ee2a507aa1ffabe921760bf001045832",
+      "split": "train"
+    },
+    {
+      "id": "10051",
+      "title": "The Little Pilgrim: Further Experiences.\nStories of the Seen and the Unseen.",
+      "sha256_normalized_full": "288eecbcaf396b5c10b26df0a353eb8ab98a76d0fdac2135ec2a83047bb27d5d",
+      "split": "train"
+    },
+    {
+      "id": "10052",
+      "title": "The Open Door, and the Portrait.\nStories of the Seen and the Unseen.",
+      "sha256_normalized_full": "3963774a6076bf7f4ec5ed229356bc7d6e215fb453bbaa9e02e7bded9db45786",
+      "split": "train"
+    },
+    {
+      "id": "10053",
+      "title": "La vampire",
+      "sha256_normalized_full": "44d632fa78ae58cc4847edb3763592d180d6bc6edc5869c8825741a3935b5d11",
+      "split": "train"
+    },
+    {
+      "id": "10054",
+      "title": "Nova analysis aquarum Medeviensium",
+      "sha256_normalized_full": "c5f1e26cf04765fae3252e6d8abae3c6b2c3f0c3b7e343cc7e44f92d86807005",
+      "split": "train"
+    },
+    {
+      "id": "10055",
+      "title": "Hamburgische Dramaturgie",
+      "sha256_normalized_full": "b89fb388dae627faf4a8af22befb2bb25203132931e033aec50ced4721f6b315",
+      "split": "train"
+    },
+    {
+      "id": "10056",
+      "title": "Chinese literature : $b Comprising the Analects of Confucius, the Sayings of Mencius, the Shi-King, the Travels of F\u00e2-Hien, and the Sorrows of Han",
+      "sha256_normalized_full": "16b3a9fa7c420068e2a9549a5dafdbc64ef1629c3c94463421f2c46fcee46fc4",
+      "split": "test"
+    },
+    {
+      "id": "10057",
+      "title": "The Secret of the Tower",
+      "sha256_normalized_full": "9c75e0b13058c06ef681fc57698464d8090e0ceed7456bed55793fbbecd20db8",
+      "split": "train"
+    },
+    {
+      "id": "10058",
+      "title": "The Divine Office: A Study of the Roman Breviary",
+      "sha256_normalized_full": "ff0308436cad187be3649e4a375f263bf46a8b5f080bb3dc9092081c1eab7799",
+      "split": "train"
+    },
+    {
+      "id": "10059",
+      "title": "Aunt Jane's Nieces on Vacation",
+      "sha256_normalized_full": "6850354c715d0b6f9d1b6354568cfbc854dfad95aaeaad4e2f49baf57047f8e9",
+      "split": "train"
+    },
+    {
+      "id": "1006",
+      "title": "Divine Comedy, Cary's Translation, Purgatory",
+      "sha256_normalized_full": "87343786e3c985055518895fcc2ff260bd2aea60be14cff34f97e3190aadad59",
+      "split": "train"
+    },
+    {
+      "id": "10060",
+      "title": "Discourses: Biological & Geological\r\nEssays",
+      "sha256_normalized_full": "58c823f7b33857e367ba26dfeb6c2048b5b733ace3b33475487e62c0bc231ff5",
+      "split": "validation"
+    },
+    {
+      "id": "10061",
+      "title": "Les Heures Claires",
+      "sha256_normalized_full": "b2514b74ad67d5ab21d1e97ce5d899bb347a022cfba218d431c17e8a78a8295c",
+      "split": "train"
+    },
+    {
+      "id": "10062",
+      "title": "The Iron Game: A Tale of the War",
+      "sha256_normalized_full": "11a3d5eaf02f65c09d1c514f9df2f13a90914b5788a8665acdfe9f376f829e2a",
+      "split": "train"
+    },
+    {
+      "id": "10063",
+      "title": "Happiness and Marriage",
+      "sha256_normalized_full": "8a9638e8e9e8c5eb4262224ce88642e09ca5b20e87a4573fbbe289d673b83c63",
+      "split": "train"
+    },
+    {
+      "id": "10064",
+      "title": "Beltane the Smith",
+      "sha256_normalized_full": "2daad91e22b0315aba8683c3a83700457eca02b134c921f927e103eed37661a3",
+      "split": "train"
+    },
+    {
+      "id": "10065",
+      "title": "The Constitution of the United States\nA Brief Study of the Genesis, Formulation and Political Philosophy of the Constitution",
+      "sha256_normalized_full": "30844b102ea4fca824d8287101bc15d8fde789f97f6f38ccf44cdc2231c4b94f",
+      "split": "train"
+    },
+    {
+      "id": "10066",
+      "title": "Gunman's Reckoning",
+      "sha256_normalized_full": "1ef08c863ee1078df7e14bd4f2df991de9200192b3996bfc37c0cfe7625433b0",
+      "split": "train"
+    },
+    {
+      "id": "10067",
+      "title": "The Mystery of the Boule Cabinet: A Detective Story",
+      "sha256_normalized_full": "e2cb4ad227fc446fb53acedb6cba742394439ee1059200e3b152d3fd131516a2",
+      "split": "train"
+    },
+    {
+      "id": "10068",
+      "title": "The Power and the Glory",
+      "sha256_normalized_full": "4ec2e0d4f71c30c1d564adcef731f62b41402cd72218bdf78d73c1b4140bf75b",
+      "split": "test"
+    },
+    {
+      "id": "10069",
+      "title": "Account of the Romansh Language\nIn a Letter to Sir John Pringle, Bart. P. R. S.",
+      "sha256_normalized_full": "31159d8ec72d26008ac29687df21d68b59990dd075197fdee8fbacb51c45cda0",
+      "split": "test"
+    },
+    {
+      "id": "1007",
+      "title": "Divine Comedy, Cary's Translation, Paradise",
+      "sha256_normalized_full": "e2c34e890c2804fa0f63cf76113a55ef6cd81252643c50fe43dccb952b5bf65b",
+      "split": "train"
+    },
+    {
+      "id": "10070",
+      "title": "Stories of Great Americans for Little Americans",
+      "sha256_normalized_full": "c8c17766ffb90e29b1c9e1e4a61bb698e49e8e25fb91574e865301090766b229",
+      "split": "train"
+    },
+    {
+      "id": "10071",
+      "title": "By-Ways of Bombay",
+      "sha256_normalized_full": "d03fd844be951ab4f8c8cd09b663a8058cfd30f875061ef764f4fed68d992d6a",
+      "split": "train"
+    },
+    {
+      "id": "10072",
+      "title": "English Housewifry\r\nExemplified in above Four Hundred and Fifty Receipts Giving Directions for most Parts of Cookery",
+      "sha256_normalized_full": "a131311b40be63a3f100e55f2c6fa95d6a3e99347236226de52e6cfa16911b08",
+      "split": "train"
+    },
+    {
+      "id": "10073",
+      "title": "The Century Vocabulary Builder",
+      "sha256_normalized_full": "a651079bac6974e87a27cf95283232b508c2ff19534157fb96f5d8c580794aaa",
+      "split": "train"
+    },
+    {
+      "id": "10074",
+      "title": "The Mirror of Literature, Amusement, and Instruction. Volume 10, No. 269, August 18, 1827",
+      "sha256_normalized_full": "f12935e52928c2941ac81195ac71c6f2f1828a22f9f250a4ef0ca5b5d3c0f630",
+      "split": "train"
+    },
+    {
+      "id": "10075",
+      "title": "A Narrative of the Life and Adventures of Venture, a Native of Africa, but Resident above Sixty Years in the United States of America, Related by Himself",
+      "sha256_normalized_full": "75a040125d7eb0a5f94ab57c9148f687ce9a3857ba168d742664bca4f6ed8f6c",
+      "split": "validation"
+    },
+    {
+      "id": "10076",
+      "title": "Lister's Great Adventure",
+      "sha256_normalized_full": "e37ee90975b00d2b7c5c15c54aaca7cd3a46eef3dbeb5bfc1f40d5507f026f0f",
+      "split": "train"
+    },
+    {
+      "id": "10077",
+      "title": "The Atlantic Monthly, Volume 10, No. 60, October, 1862\r\nA Magazine of Literature, Art, and Politics",
+      "sha256_normalized_full": "6faff17986ddc3663bf75f955e199c268ad6e2e09aecfcd0c6cc8e9b3cbbf306",
+      "split": "train"
+    },
+    {
+      "id": "10078",
+      "title": "Plain Words from America: A Letter to a German Professor (1917)",
+      "sha256_normalized_full": "f66b218e5612646e2056ca49b35a9270b9bc1e6e2633c6d9ca21940f60ec7acc",
+      "split": "train"
+    },
+    {
+      "id": "10079",
+      "title": "The Atlantic Monthly, Volume 02, No. 09, July, 1858\r\nA Magazine of Literature, Art, and Politics",
+      "sha256_normalized_full": "570cf7dab2d33014325c6ea9ff95eed4841094f91f21e25830484169703509fd",
+      "split": "train"
+    },
+    {
+      "id": "1008",
+      "title": "Divine Comedy, Cary's Translation, Complete",
+      "sha256_normalized_full": "b2fb2921dbcbe4f7fb6d6f4d32302ee0c891b32c800f400401e62f9a270ea05f",
+      "split": "validation"
+    },
+    {
+      "id": "10080",
+      "title": "Mobilizing Woman-Power",
+      "sha256_normalized_full": "945184ce118a1d89e5a4fa69dc15246ee46726fe8a27f56228fb2c66e5ce6aba",
+      "split": "train"
+    },
+    {
+      "id": "10081",
+      "title": "The Boy Allies at Jutland; Or, The Greatest Naval Battle of History",
+      "sha256_normalized_full": "667000524c2ed0ede66627a94f80ed0748315aafbac9316ad95cb2eb2b3ac1a6",
+      "split": "train"
+    },
+    {
+      "id": "10082",
+      "title": "The Hampstead Mystery",
+      "sha256_normalized_full": "1b9867965847f64c7f743319ea4294502bcc4c109712fa2a7afbb3dc23f323a8",
+      "split": "test"
+    },
+    {
+      "id": "10083",
+      "title": "The House of the Whispering Pines",
+      "sha256_normalized_full": "5945ad97443273763cde57c809324f32f4487cc1d4e6ddb02acff5c2ee276ddc",
+      "split": "train"
+    },
+    {
+      "id": "10084",
+      "title": "Kazan",
+      "sha256_normalized_full": "22fb17ef71152d4617ab57abf49481c2170da25fb871d35a700e803aec393ed9",
+      "split": "train"
+    },
+    {
+      "id": "10085",
+      "title": "Moorish Literature\r\nComprising Romantic Ballads, Tales of the Berbers, Stories of the Kabyles, Folk-Lore, and National Traditions",
+      "sha256_normalized_full": "eb4950301e6c849f7e5b39ce28ea0edce15dae4d708c34415f348db7dc7c7e04",
+      "split": "train"
+    },
+    {
+      "id": "10086",
+      "title": "The Minute Boys of the Mohawk Valley",
+      "sha256_normalized_full": "1028f0546dea4c49ba0bbaf2227793062f1f896465c884e01831e8d321eb4288",
+      "split": "train"
+    },
+    {
+      "id": "10087",
+      "title": "Old Lady Number 31",
+      "sha256_normalized_full": "6ebc8313b0c80ea3490f0991f8db6d56d80d69ba1ae111c0173e47bcf76ca774",
+      "split": "train"
+    },
+    {
+      "id": "10088",
+      "title": "Thaumaturgia; Or, Elucidations of the Marvellous",
+      "sha256_normalized_full": "ee549848557df3ddd3a3f3fc97fd7ed5358ba45845271495fa033dcc50ca5c9f",
+      "split": "train"
+    },
+    {
+      "id": "10089",
+      "title": "Elves and Heroes",
+      "sha256_normalized_full": "6096e346aac3dfd60289097aec0155f3dcd368a7106c51b23f1b13d6640dee5f",
+      "split": "train"
+    },
+    {
+      "id": "1009",
+      "title": "La Divina Commedia di Dante: Inferno",
+      "sha256_normalized_full": "eab691ad40c0c8932ca37bd3e10cabae8bf120d53c6aadf4df7cb748f4fd7eb1",
+      "split": "train"
+    },
+    {
+      "id": "10090",
+      "title": "Peaceless Europe",
+      "sha256_normalized_full": "16932e7e7910837023369abf9a3c276671f713fe6d9a895df2cef32e60f4c544",
+      "split": "train"
+    },
+    {
+      "id": "10091",
+      "title": "Punchinello, Volume 2, No. 31, October 29, 1870",
+      "sha256_normalized_full": "171b11abae0b1a156f56990f0c5ea9ad7f85b9d39b8d9b9d01b7b593b38b6c33",
+      "split": "train"
+    },
+    {
+      "id": "10092",
+      "title": "Punchinello, Volume 2, No. 30, October 22, 1870",
+      "sha256_normalized_full": "c8c3de7a182868a39d0a08f79076dfcf9c2e159e36ac544103f54333420e9b3c",
+      "split": "train"
+    },
+    {
+      "id": "10093",
+      "title": "Gutta-Percha Willie\r\nThe Working Genius",
+      "sha256_normalized_full": "5ccfff76dc50f8f2603e8ba363aa14b67bdf13ec7812fb8eb96b93ed525b5ac6",
+      "split": "train"
+    },
+    {
+      "id": "10094",
+      "title": "A Soldier of Virginia: A Tale of Colonel Washington and Braddock's Defeat",
+      "sha256_normalized_full": "3e8cb9d468ad7bd6ecadc797cd715fe62bc1a13a5c01f2fe7e509ba3ad6dbc2b",
+      "split": "train"
+    },
+    {
+      "id": "10095",
+      "title": "The Twilight of the Gods, and Other Tales",
+      "sha256_normalized_full": "e22032b894fccf015bbfb952fed2e3f2a441edf4e39c0e9197b240f2471a0024",
+      "split": "train"
+    },
+    {
+      "id": "10096",
+      "title": "The Trojan women of Euripides",
+      "sha256_normalized_full": "b1ea09dfb3a31c52e3f721ae7e93c2317634bcb80cd3c906198ec248fe6a4b85",
+      "split": "train"
+    },
+    {
+      "id": "10097",
+      "title": "The Healing of Nations and the Hidden Sources of Their Strife",
+      "sha256_normalized_full": "a046c9c35efe7d28cf25d6e69844da93fd5e03d14ff1a4d8c6a19aef5c343e82",
+      "split": "train"
+    },
+    {
+      "id": "10098",
+      "title": "How Jerusalem Was Won\nBeing the Record of Allenby's Campaign in Palestine",
+      "sha256_normalized_full": "153e309e5f5426a8dbbf171886d2f82bd7baa76809e60c8d1d84f9f4aff6e836",
+      "split": "train"
+    },
+    {
+      "id": "10099",
+      "title": "Towards the Goal",
+      "sha256_normalized_full": "4ba00e6856a18c0e1f90ae32041a07b2655673eba3a3fea0c18131fa42a1a71a",
+      "split": "validation"
+    },
+    {
+      "id": "1010",
+      "title": "La Divina Commedia di Dante: Purgatorio",
+      "sha256_normalized_full": "8e11a6824d29e5a8e84ef3b2b861d92481f3fbe6ef9a6461e8b0f23fa3f9cb50",
+      "split": "train"
+    },
+    {
+      "id": "10100",
+      "title": "Byron",
+      "sha256_normalized_full": "2c539e71c1a46ee498d70099dd4f81f2c5ac6134bf9cbb8e13aeaddc76e1c9d1",
+      "split": "train"
+    },
+    {
+      "id": "10101",
+      "title": "A Little Boy Lost",
+      "sha256_normalized_full": "3dfcfe93c83be3a6b259d9555d16d1be2650d4f1781152e6515f6fdda2a525d0",
+      "split": "test"
+    },
+    {
+      "id": "10102",
+      "title": "The Czar's Spy: The Mystery of a Silent Love",
+      "sha256_normalized_full": "40128a9aa253a1e8aa7ccda309690ddf769e82ef09345830c11d74c5346e9ea2",
+      "split": "train"
+    },
+    {
+      "id": "10103",
+      "title": "The Great Events by Famous Historians, Volume 08\r\nThe Later Renaissance: from Gutenberg to the Reformation",
+      "sha256_normalized_full": "09f609aab2ee7e5a41147163af809930d2dbfedf03e62d2ea626ed0487de3470",
+      "split": "train"
+    },
+    {
+      "id": "10104",
+      "title": "Punchinello, Volume 2, No. 32,  November 5, 1870",
+      "sha256_normalized_full": "6f5548dca9479244e04be9f6ce9ac6efbf17ce2d8df44f125aa9a2c5f88b2dd5",
+      "split": "train"
+    },
+    {
+      "id": "10105",
+      "title": "Punchinello, Volume 2, No. 33, November 12, 1870",
+      "sha256_normalized_full": "e3d238172ed802f8009315eb8dca922781eb16f5b319cc78a94123234ccf66d4",
+      "split": "train"
+    },
+    {
+      "id": "10106",
+      "title": "Punchinello, Volume 2, No. 34, November 19, 1870",
+      "sha256_normalized_full": "4c825fdf54d5b534db5ae6437c803302e9fcf53f2c1ec0d28a09e25fc7465b29",
+      "split": "validation"
+    },
+    {
+      "id": "10107",
+      "title": "With British Guns in Italy: A Tribute to Italian Achievement",
+      "sha256_normalized_full": "e2238b813fff89fdfc6c43394ec09f68879f316b6544b0bbc1a08fa8cdb43fcd",
+      "split": "train"
+    },
+    {
+      "id": "10108",
+      "title": "A Treatise of Daunses, Wherin It is Shewed, That They Are as It Were Accessories and Dependants (Or Thynges Annexed) to Whoredome\r\nWhere Also by the Way is Touched and Proued, That Playes Are Ioyned and Knit Togeather in a Rancke or Rowe with Them (1581)",
+      "sha256_normalized_full": "d60639979bddb82e2026db688dcf26d4a3f65d94b0dc12ed30e01505ab1ffc31",
+      "split": "train"
+    },
+    {
+      "id": "10109",
+      "title": "The Unspeakable Gentleman",
+      "sha256_normalized_full": "9a258035a4bd73c7bfe991948da4848fb999133e9848516ef74b236f166ff5da",
+      "split": "train"
+    },
+    {
+      "id": "1011",
+      "title": "La Divina Commedia di Dante: Paradiso",
+      "sha256_normalized_full": "b91d5aced43b4c11370bb6fc8caef30d37d81b5bab05d26117fbbae452e287bc",
+      "split": "train"
+    },
+    {
+      "id": "10110",
+      "title": "The Postmaster's Daughter",
+      "sha256_normalized_full": "d7220cced978d0ce706e8e8b41e121675a245e013d3d8288f9124802185cc9b6",
+      "split": "train"
+    },
+    {
+      "id": "10111",
+      "title": "Boys and Girls from Thackeray",
+      "sha256_normalized_full": "4c2568c838c84bd51caf5af341ee1a55e2c6aa5e13f49e57458cc63b8d466701",
+      "split": "test"
+    },
+    {
+      "id": "10112",
+      "title": "American Political Ideas Viewed from the Standpoint of Universal History",
+      "sha256_normalized_full": "0ab4c1c31d892fc1ee54642165d1de1fdd96410e65a65f6c659ba838ccf9d2e5",
+      "split": "train"
+    },
+    {
+      "id": "10113",
+      "title": "De mannen van '80 aan het woord\r\nEen onderzoek vaar eenige beginselen van de \"Nieuwe-Gids\"-school.",
+      "sha256_normalized_full": "03d7a1ba945de6bf9d7db63999cbf74868353fe5311ce485785b2f1ee135a3ca",
+      "split": "train"
+    },
+    {
+      "id": "10114",
+      "title": "The Great Events by Famous Historians, Volume 02\r\n(From the Rise of Greece to the Christian Era)",
+      "sha256_normalized_full": "bfd75067c2f6f7ecb2e726dfc5dc419978afb81f5719a2543d5f2462fcbd3b43",
+      "split": "train"
+    },
+    {
+      "id": "10115",
+      "title": "Two Centuries of Costume in America, Volume 1 (1620-1820)",
+      "sha256_normalized_full": "928bd444dab6e20f5d398d47f468806d6b3a9946ce18fc21ff8bc54ca0862b71",
+      "split": "train"
+    },
+    {
+      "id": "10116",
+      "title": "All Saints' Day and Other Sermons",
+      "sha256_normalized_full": "a19f9b79a5e654791965bd28c58bdcd7f750f76535a5b40813b5ec6db19f823d",
+      "split": "train"
+    },
+    {
+      "id": "10117",
+      "title": "Den siste Atenaren",
+      "sha256_normalized_full": "6e83f3812ed527cf40913bed1ddea717663114ec5ee8a824488be4798ae34176",
+      "split": "validation"
+    },
+    {
+      "id": "10118",
+      "title": "The Folk-lore of Plants",
+      "sha256_normalized_full": "a24debd359eb00272f9cf101ba40b343c47081ca5c0ce4cec03b5ec65c257f19",
+      "split": "train"
+    },
+    {
+      "id": "10119",
+      "title": "Adonais",
+      "sha256_normalized_full": "b23262945c708ceb40769c566404015f3520b44065845a558964d379c5521f3a",
+      "split": "train"
+    },
+    {
+      "id": "1012",
+      "title": "La Divina Commedia di Dante",
+      "sha256_normalized_full": "2266f10e12973bf526a759d7b8b9ca3fc4af9f5814c13d5162a02f74cf95308e",
+      "split": "train"
+    },
+    {
+      "id": "10120",
+      "title": "England of My Heart : Spring",
+      "sha256_normalized_full": "f6f9850558adeffd586f9c4c8ad6385728145f14840bf8768846d1c21c2adb4b",
+      "split": "train"
+    },
+    {
+      "id": "10121",
+      "title": "The Literature of Arabia\r\nWith Critical and Biographical Sketches by Epiphanius Wilson",
+      "sha256_normalized_full": "413c5b19e4d3def6c334599ea4856e264d4ced78e207c1d0e548f155a063777e",
+      "split": "train"
+    },
+    {
+      "id": "10122",
+      "title": "Fairies and Fusiliers",
+      "sha256_normalized_full": "88dca7a1a4dcbb9574706a316e8c442645faf01a31d1f329baa1e813003ea259",
+      "split": "test"
+    },
+    {
+      "id": "10123",
+      "title": "Aunt Jane's Nieces",
+      "sha256_normalized_full": "d1a99d19b4c56f109191559d78509bdc77a328365f342344583269c97fae0d6c",
+      "split": "train"
+    },
+    {
+      "id": "10124",
+      "title": "Aunt Jane's Nieces and Uncle John",
+      "sha256_normalized_full": "fa59a8b43f68bfd19d2d1b35b1e9bec13171b864ae9e8a8abb718b9b8af41970",
+      "split": "train"
+    },
+    {
+      "id": "10125",
+      "title": "The Best Letters of Charles Lamb",
+      "sha256_normalized_full": "9cca2c6be87fbf60220674525b102fe6a6f42b48f3b5850d29e8d53e356c4d49",
+      "split": "train"
+    },
+    {
+      "id": "10126",
+      "title": "Home-Life of the Lancashire Factory Folk during the Cotton Famine",
+      "sha256_normalized_full": "3e55428727f6548288df7cecf220b5c72a4e880e586c31553e0b50cfce41b39f",
+      "split": "validation"
+    },
+    {
+      "id": "10128",
+      "title": "The Great Events by Famous Historians, Volume 17",
+      "sha256_normalized_full": "3b729c3a27d08a355329f558afca7a6c4489118e87f8803e747232f6bd7767f8",
+      "split": "train"
+    },
+    {
+      "id": "10129",
+      "title": "Excellent Women",
+      "sha256_normalized_full": "40c5483493e4e6483104cc93e8d5f4cc9a9b4a194d18087f1c858787b94dc9bf",
+      "split": "train"
+    },
+    {
+      "id": "1013",
+      "title": "The First Men in the Moon",
+      "sha256_normalized_full": "31787b8c5acc71795bd8e820cc03803900060e8bc5b42fd53c39a182f667dd65",
+      "split": "train"
+    },
+    {
+      "id": "10130",
+      "title": "The Works of Charles and Mary Lamb \u2014 Volume 3\r\nBooks for Children",
+      "sha256_normalized_full": "f681e10642ce580720fec6aa8c6b5573f6e622e47f98e5b6c176a486bfa9b97b",
+      "split": "test"
+    },
+    {
+      "id": "10131",
+      "title": "Required Poems for Reading and Memorizing\nThird and Fourth Grades, Prescribed by State Courses of Study",
+      "sha256_normalized_full": "50ae3c3efe1b3a34a1c5fec5bcbc061366259cc46793ae144cc59a7ca4b958ca",
+      "split": "train"
+    },
+    {
+      "id": "10132",
+      "title": "The Sowers",
+      "sha256_normalized_full": "fc68736821c66fd945478559185a4cb8e6619819c8901331d934c8e4800f4624",
+      "split": "train"
+    },
+    {
+      "id": "10133",
+      "title": "The Vigil of Venus and Other Poems by \"Q\"",
+      "sha256_normalized_full": "64f8d150d92e97599b4c720cf31a75c9c80acbe4c5b2750b9c943541b38412ee",
+      "split": "train"
+    },
+    {
+      "id": "10134",
+      "title": "John Wesley, Jr.\nThe Story of an Experiment",
+      "sha256_normalized_full": "3e67f9acba8f372255229d57fc2627b2e88e51d810e1fb9b4013f9f71727e21a",
+      "split": "train"
+    },
+    {
+      "id": "10135",
+      "title": "The Great English Short-Story Writers, Volume 1",
+      "sha256_normalized_full": "561fbd5fa0b0aea3e72f17498b00284a27691889bd7bfd80e99c7493afdaedbb",
+      "split": "train"
+    },
+    {
+      "id": "10136",
+      "title": "The Book of Household Management",
+      "sha256_normalized_full": "41b7354b0314c15fa88c93c8c58fabd8d0bcd519d6e2bc316ba97517a212d924",
+      "split": "train"
+    },
+    {
+      "id": "10138",
+      "title": "The Atlantic Monthly, Volume 01, No. 02, December, 1857\r\nA Magazine of Literature, Art, and Politics",
+      "sha256_normalized_full": "73020454a5770f3ca34acf2abfdc8d879313f1875962f857885e3cb865d64aa7",
+      "split": "validation"
+    },
+    {
+      "id": "10139",
+      "title": "The Faith of the Millions (2nd series)",
+      "sha256_normalized_full": "1efa7881e4dfa2efc0333263c9320cb9dc86152f8623629ea3712cdb45f143af",
+      "split": "validation"
+    },
+    {
+      "id": "1014",
+      "title": "The Lure of the Dim Trails",
+      "sha256_normalized_full": "e09c4eaa8f20fc2ec7b28f7bc7b237377820fa9b6067ec62da468a11271d4f36",
+      "split": "train"
+    },
+    {
+      "id": "10140",
+      "title": "Rhetoric and Poetry in the Renaissance\nA Study of Rhetorical Terms in English Renaissance Literary Criticism",
+      "sha256_normalized_full": "ee603035ef00afe76dff86e4fef9cf455c426af9bd541754f246edc2767bb090",
+      "split": "train"
+    },
+    {
+      "id": "10141",
+      "title": "A Discourse on the Life, Character and Writings of Gulian Crommelin Verplanck\r\nDelivered before the New-York Historical Society, May 17th, 1870",
+      "sha256_normalized_full": "183492605389f8720b9e38b6b909a7d52f8f4c2a705adff084c69fda1050c4cd",
+      "split": "train"
+    },
+    {
+      "id": "10142",
+      "title": "Maezli: A Story of the Swiss Valleys",
+      "sha256_normalized_full": "4b1648cd4f56a3025f724aa9e34f5d95fd98b74e6b27f6e81be3c8d55533d712",
+      "split": "train"
+    },
+    {
+      "id": "10143",
+      "title": "Punch, or the London Charivari, Volume 153, July 11, 1917",
+      "sha256_normalized_full": "6133791a53b611af19dfcc76d9fa248d7ce6b7bd7034025832c1f79889649e83",
+      "split": "train"
+    },
+    {
+      "id": "10144",
+      "title": "Punchinello, Volume 2, No. 35, November 26, 1870",
+      "sha256_normalized_full": "87a4afa8de8f320d91fca01c48e60d8935317743b425ea118a304ac1d5be5048",
+      "split": "train"
+    },
+    {
+      "id": "10145",
+      "title": "Turkey: a Past and a Future",
+      "sha256_normalized_full": "a6c8959ac563ec47af62b471f31ca11c64a62338cd8a0cb08c521f4b1c9b92cf",
+      "split": "validation"
+    },
+    {
+      "id": "10146",
+      "title": "Reminiscences of Pioneer Days in St. Paul\r\nA Collection of Articles Written for and Published in the Daily Pioneer Press",
+      "sha256_normalized_full": "8867e589f439ae582800be1696f701eef727c71735025c3179880447cbd50f00",
+      "split": "train"
+    },
+    {
+      "id": "10147",
+      "title": "America's War for Humanity",
+      "sha256_normalized_full": "8f07578ed1bb0a1525f0039e1d994788ebb1a4944fa3810cb4503b3e2c7261be",
+      "split": "validation"
+    },
+    {
+      "id": "10148",
+      "title": "The Merry Adventures of Robin Hood",
+      "sha256_normalized_full": "9e3e12ba0b46ebe1bc5c7aca8406ab513dfd76ca7d60592c788bafbe799f7dc3",
+      "split": "train"
+    },
+    {
+      "id": "10149",
+      "title": "Home as Found\r\nSequel to \"Homeward Bound\"",
+      "sha256_normalized_full": "4b0e9ec1613466662329249796682083f7850d363ccc5ae5ccc53fdd83abf6a5",
+      "split": "train"
+    },
+    {
+      "id": "1015",
+      "title": "The Oregon Trail: Sketches of Prairie and Rocky-Mountain Life",
+      "sha256_normalized_full": "e2c368fdc778ad00c49d53d3db97c43347536e3c900d386bd8058455d8492eba",
+      "split": "train"
+    },
+    {
+      "id": "10150",
+      "title": "Dracula's Guest",
+      "sha256_normalized_full": "716f683e6f704db9c111e5110c4939dbeeb5603890181ff5332144fbc60a724c",
+      "split": "train"
+    },
+    {
+      "id": "10151",
+      "title": "The Great Events by Famous Historians, Volume 05\r\n(From Charlemagne to Frederick Barbarossa)",
+      "sha256_normalized_full": "f656fec3e2fd310bae023a7451c4cc234f80e539518730776ba69035700437fd",
+      "split": "train"
+    },
+    {
+      "id": "10159",
+      "title": "England and the War",
+      "sha256_normalized_full": "83d488080d86a3599c746304ae17eda717c7a1b27bbac0012e5e4d554d61f2f5",
+      "split": "test"
+    },
+    {
+      "id": "1016",
+      "title": "On the Improvement of the Understanding",
+      "sha256_normalized_full": "452ab0bab377e277ba04780dff863b9f80876af530573600f8c0a6fe0f814d5d",
+      "split": "train"
+    },
+    {
+      "id": "10160",
+      "title": "Pierre Nozi\u00e8re",
+      "sha256_normalized_full": "8b9a93b512fd03499b9846bbf0d5d181c1f2314128213498f1a8a75fb1f37fd0",
+      "split": "train"
+    },
+    {
+      "id": "10161",
+      "title": "English Poets of the Eighteenth Century",
+      "sha256_normalized_full": "752d783ae632b95f1589a5e8bea98bc30a24c3d8ad0255be76e91e42ab3d8b31",
+      "split": "train"
+    },
+    {
+      "id": "10162",
+      "title": "Dio's Rome, Volume 3\r\nAn Historical Narrative Originally Composed in Greek During The Reigns of Septimius Severus, Geta and Caracalla, Macrinus, Elagabalus and Alexander Severus: and Now Presented in English Form",
+      "sha256_normalized_full": "0ef10539c61e4ace67f088cfa17b98e732ec3e10796680e43f2c261115ebf962",
+      "split": "validation"
+    },
+    {
+      "id": "10163",
+      "title": "Mohammedanism\r\nLectures on Its Origin, Its Religious and Political Growth, and Its Present State",
+      "sha256_normalized_full": "69a956f33352d86cacc819679d02d296ff288631a4b8e8d61f0630aea5940b1e",
+      "split": "train"
+    },
+    {
+      "id": "10164",
+      "title": "The Black Creek Stopping-House, and Other Stories",
+      "sha256_normalized_full": "c4ecafeb9ba9724bdaeb8f5ae7226ed7b3e17b767d45b056254b2a0615d7186d",
+      "split": "train"
+    },
+    {
+      "id": "10165",
+      "title": "Across the Zodiac\r\nThe Story of a Wrecked Record",
+      "sha256_normalized_full": "492faaf9fc3a5740fd8cd1a88b57e42abbd1f816d3af9532ac37d57ae99814f4",
+      "split": "train"
+    },
+    {
+      "id": "10166",
+      "title": "What Germany Thinks; Or, The War as Germans see it",
+      "sha256_normalized_full": "975559b58a337aa2cae7fa99bf85dd93659f64d12c0d73cb67d327b806041501",
+      "split": "train"
+    },
+    {
+      "id": "1017",
+      "title": "The Soul of Man under Socialism",
+      "sha256_normalized_full": "d560c4fce9335e4b4dbe605bb8e8adc8297fb3ae2d01f5561c0eec9f50fb087d",
+      "split": "train"
+    },
+    {
+      "id": "1018",
+      "title": "The Water-Babies",
+      "sha256_normalized_full": "c9c352b14404f701ee85e13bd9dcb21a0d5a601ef88e4e1618f9e4cf3ac8734a",
+      "split": "train"
+    },
+    {
+      "id": "1019",
+      "title": "Poems by Currer, Ellis, and Acton Bell",
+      "sha256_normalized_full": "1f25ee3202c04b02a973083d4fcc261c12f5be25a614ecf2a4acb1c8775d11a9",
+      "split": "train"
+    },
+    {
+      "id": "102",
+      "title": "The Tragedy of Pudd'nhead Wilson",
+      "sha256_normalized_full": "47c7a5c54a7e2e3151c367496542f3a95a476632b957f55b9e2c72151ec55438",
+      "split": "train"
+    },
+    {
+      "id": "1020",
+      "title": "Sword Blades and Poppy Seed",
+      "sha256_normalized_full": "e198fe560c4ba479c06125ee16bc66a2529d1dfbe0db47e9d3bace00eba6901e",
+      "split": "train"
+    },
+    {
+      "id": "10201",
+      "title": "The Desert of Wheat",
+      "sha256_normalized_full": "cd759d509ed463c4b2dfc335a7132854e677590989505365b773f3f7557019ac",
+      "split": "train"
+    },
+    {
+      "id": "10202",
+      "title": "Maria Mitchell: Life, Letters, and Journals",
+      "sha256_normalized_full": "c796e135f16dd6d41915aca033a7a03a6850b6be80c98c0c27bf3aa83d5dc10e",
+      "split": "train"
+    },
+    {
+      "id": "1021",
+      "title": "The Congo, and Other Poems",
+      "sha256_normalized_full": "595c4e3f7812ff762936a4dc59e47683b673d32842168bb8d5b80baf6cefdf72",
+      "split": "train"
+    },
+    {
+      "id": "10210",
+      "title": "Wolves of the Sea\r\nBeing a Tale of the Colonies from the Manuscript of One Geoffry Carlyle, Seaman, Narrating Certain Strange Adventures Which Befell Him Aboard the Pirate Craft \"Namur\"",
+      "sha256_normalized_full": "35a71f5501478e93905d4fddaa08693b8790a28baa8e856051709778a3bc58e8",
+      "split": "test"
+    },
+    {
+      "id": "10211",
+      "title": "At Whispering Pine Lodge",
+      "sha256_normalized_full": "b7a977980c5aff2924c3c4b02a17552439238af4e9a8623f2b52aae6fd341235",
+      "split": "train"
+    },
+    {
+      "id": "10212",
+      "title": "Peck's Bad Boy with the Circus",
+      "sha256_normalized_full": "4b0517877ad9879cfa9a5e644b75ab9eb12b042fa54d6b1833a2789ce48b4c61",
+      "split": "test"
+    },
+    {
+      "id": "10213",
+      "title": "The Everlasting Whisper",
+      "sha256_normalized_full": "529913389d27ad18e5c10e070b8714c5f303fe14613c3a6d1a1724334cfa33b4",
+      "split": "test"
+    },
+    {
+      "id": "10214",
+      "title": "Introduction to the Philosophy and Writings of Plato",
+      "sha256_normalized_full": "e3fe52012ce518e9eb1283408fbb722561e4968230fbf8bc220e98df16a32331",
+      "split": "train"
+    },
+    {
+      "id": "10215",
+      "title": "Manfredo Palavicino, o, I Francesi e gli Sforzeschi: Storia Italiana",
+      "sha256_normalized_full": "09dea331b134eb45fc665319c76c30752199f6824263b6c1d8e86073c0b7e0d9",
+      "split": "train"
+    },
+    {
+      "id": "10216",
+      "title": "Poems",
+      "sha256_normalized_full": "75dac7e83ba02f28bfd6c5e5e380f1ca3fbdc9a54108e7cf9b56f84d3dfe058a",
+      "split": "train"
+    },
+    {
+      "id": "10217",
+      "title": "The Land of Little Rain",
+      "sha256_normalized_full": "039e7ff32d515af40687e2fdf54a2376685e9999d1bb68a6e2d7d013c9ebe8ec",
+      "split": "train"
+    },
+    {
+      "id": "10218",
+      "title": "Stauder",
+      "sha256_normalized_full": "9fa1c571967d800b4723a0ef139c42fa5d283e6b24c45f2e5ba12155dac5b62c",
+      "split": "train"
+    },
+    {
+      "id": "10219",
+      "title": "The Poetical Works of William Wordsworth \u2014 Volume 1 (of 8)",
+      "sha256_normalized_full": "6d100a351c4b303de772cfe714b135c024b8bd0f1b54690e7e274d8dbe7bf2b2",
+      "split": "train"
+    },
+    {
+      "id": "1022",
+      "title": "Walking",
+      "sha256_normalized_full": "6fae07e6dcfc6a861d419ba47c293951cddf94c4cb8d54a806f2723739870607",
+      "split": "train"
+    },
+    {
+      "id": "10220",
+      "title": "Daddy Takes Us Skating",
+      "sha256_normalized_full": "243876098f1bc1587b6ecb8fe90d179161bb203b6fca5c29351eac31bf2cb265",
+      "split": "train"
+    },
+    {
+      "id": "10221",
+      "title": "Purple Springs",
+      "sha256_normalized_full": "de03d84d9bb2d52002df98a246e7c0e451302c203a2be0dbda2cf04d8fc70560",
+      "split": "train"
+    },
+    {
+      "id": "10222",
+      "title": "The Pilgrims of New England\nA Tale of the Early American Settlers",
+      "sha256_normalized_full": "c419dc4dac97bb7007f4a3a8c06d42d977f9a6f90f43f232aba3749bfb91e31a",
+      "split": "train"
+    },
+    {
+      "id": "10223",
+      "title": "Meyers Konversationslexikon Band 15",
+      "sha256_normalized_full": "d53833275d1667f81199297a911a1aaecbb9830fc25254580fd25b0ac8eb29fc",
+      "split": "test"
+    },
+    {
+      "id": "10224",
+      "title": "Kalitan, Our Little Alaskan Cousin",
+      "sha256_normalized_full": "a31cf464123da1035e506f89df4e05986e08e74521936f481d47ed7f40495538",
+      "split": "train"
+    },
+    {
+      "id": "10225",
+      "title": "Their Crimes",
+      "sha256_normalized_full": "67afffb07f1aaa547ff91cc0c292067df32c208201f34a1bb902913cbb2e9ba2",
+      "split": "train"
+    },
+    {
+      "id": "10226",
+      "title": "Beautiful Joe: An Autobiography",
+      "sha256_normalized_full": "57e87355e5ce4902bb4657cd2b8cae0934066b3e7b49565c10af9a903fb2de54",
+      "split": "test"
+    },
+    {
+      "id": "1023",
+      "title": "Bleak House",
+      "sha256_normalized_full": "5e69cb70a633e5430274b5809e4aac41efbf0521b229874dc42eaa02dd5da7b3",
+      "split": "train"
+    },
+    {
+      "id": "10234",
+      "title": "Old Creole Days: A Story of Creole Life",
+      "sha256_normalized_full": "c21bd4ec1f40a3d4cec92b9c40b2f88a77ae02211939a75cba41c4f5083d3bc0",
+      "split": "train"
+    },
+    {
+      "id": "1024",
+      "title": "The Wrecker",
+      "sha256_normalized_full": "ac4c83ec4c9bd4f32c6f6439d1c912e9424c02dd20faec084da379e3cbdedcbe",
+      "split": "train"
+    },
+    {
+      "id": "1025",
+      "title": "Essays; Political, Economical, and Philosophical \u2014 Volume 1",
+      "sha256_normalized_full": "3c7658375b17c41ca9f2b120a0b46cee47b230e00d865b8bd210554f8b984f81",
+      "split": "train"
+    },
+    {
+      "id": "10251",
+      "title": "Town Geology",
+      "sha256_normalized_full": "887ff482e97a6bbbb29affd79e407e08737592367e75722ce900d3b22cb24522",
+      "split": "train"
+    },
+    {
+      "id": "1026",
+      "title": "The Diary of a Nobody",
+      "sha256_normalized_full": "ec03403ee2158a000968f453c71acb0e9036a18a62a59c3f6d9cc85c306501d8",
+      "split": "train"
+    },
+    {
+      "id": "10266",
+      "title": "The Glands Regulating Personality\r\nA Study of the Glands of Internal Secretion in Relation to the Types of Human Nature",
+      "sha256_normalized_full": "f20eb227f6946d9023088ca11c0d3d2d5166038b2e599a789289daaaf68d94eb",
+      "split": "train"
+    },
+    {
+      "id": "10267",
+      "title": "The Outdoor Chums; Or, The First Tour of the Rod, Gun and Camera Club",
+      "sha256_normalized_full": "f88f34fb33ff2dee63f9757ec3b816c8fbe66226af8c887a80b1d067b4850014",
+      "split": "train"
+    },
+    {
+      "id": "10268",
+      "title": "Patty at Home",
+      "sha256_normalized_full": "9d742f6dbf8c9a103d2de603359d541cc5b356a5042364aaff34bd887ac22470",
+      "split": "train"
+    },
+    {
+      "id": "1027",
+      "title": "The Lone Star Ranger: A Romance of the Border",
+      "sha256_normalized_full": "d9345415c807c8eddb42136ffe67f12b0ac4b268442d2dbcf7ec3eef1011d04d",
+      "split": "train"
+    },
+    {
+      "id": "10274",
+      "title": "Sermons on Evil-Speaking",
+      "sha256_normalized_full": "ce344b91499faffb0a6bbb6f8d26cbdf4fed0f710920ce76f6484bae7d573f01",
+      "split": "train"
+    },
+    {
+      "id": "1028",
+      "title": "The Professor",
+      "sha256_normalized_full": "1b462c206152a8036860104a24dd1e3bff1942d4641cfd690a94b38582ae4a10",
+      "split": "train"
+    },
+    {
+      "id": "10289",
+      "title": "Le Chat du Neptune",
+      "sha256_normalized_full": "366f9469fd61ca20d1546b29a5601e4c530d6a8f7013779e20c65fb22b6eb10c",
+      "split": "train"
+    },
+    {
+      "id": "1029",
+      "title": "The Night-Born",
+      "sha256_normalized_full": "7c1fbe20c1bcc4f4e65d669ed4fc26eba294d8c812aa9fc8ff152005f9c69451",
+      "split": "train"
+    },
+    {
+      "id": "10290",
+      "title": "Confession de Minuit: Roman",
+      "sha256_normalized_full": "d74e61813e9ba8367e4d86629ef784d05584839604bb6ab3f4c9fe2e6848a9df",
+      "split": "train"
+    },
+    {
+      "id": "10291",
+      "title": "In the Fourth Year: Anticipations of a World Peace",
+      "sha256_normalized_full": "9cccd91139959440b8ca89495b4dbe00676f93e23269c2359425010d3af3e62f",
+      "split": "train"
+    },
+    {
+      "id": "10292",
+      "title": "Punchinello, Volume 2, No. 36, December 3, 1870",
+      "sha256_normalized_full": "482d4c3618dce0b81a52048938462ad77f1ff643096293f57ccc3df5dc26bea8",
+      "split": "train"
+    },
+    {
+      "id": "10293",
+      "title": "Relaci\u00f3n historica de los sucesos de la rebeli\u00f3n de Jos\u00e9 Gabriel Tupac-Amaru en las provincias del Peru, el a\u00f1o de 1780",
+      "sha256_normalized_full": "2c05c1120cf31dc13aa035c1b07c4efc8fe549cc172add27a068f821b7c852fb",
+      "split": "train"
+    },
+    {
+      "id": "10294",
+      "title": "Verse and Prose for Beginners in Reading\nSelected from English and American Literature",
+      "sha256_normalized_full": "fe5c4f36780a64b0fd8c06df88090dbefeb0e41eea0da50f8223dc38cf9a285c",
+      "split": "train"
+    },
+    {
+      "id": "103",
+      "title": "Around the World in Eighty Days",
+      "sha256_normalized_full": "8adce99c4883870fc5997e995e670dac3c76464275a07c61184416cd27c1f43d",
+      "split": "train"
+    },
+    {
+      "id": "1030",
+      "title": "The Cavalier Songs and Ballads of England from 1642 to 1684",
+      "sha256_normalized_full": "04f61dc3bee4b6f7863ddbd62ccfe7f4d044584beb0a1f496f789faf62fe6238",
+      "split": "validation"
+    },
+    {
+      "id": "1031",
+      "title": "Charmides, and Other Poems",
+      "sha256_normalized_full": "38b5a7d89c8ad29170c4529b0ba6e904db138ee1cbff80b04b7aa19fa6d83526",
+      "split": "train"
+    },
+    {
+      "id": "10310",
+      "title": "After Dinner Toast at Little Menlo",
+      "sha256_normalized_full": "3a20f50090e1c951fa4deb892ee7a3d34e51becf3bcb81b11401aa6e83f1e899",
+      "split": "train"
+    },
+    {
+      "id": "10314",
+      "title": "The Sonnets of Michael Angelo Buonarroti and Tommaso Campanella; Now for the First Time Translated into Rhymed English",
+      "sha256_normalized_full": "8e574b9c8acf850f0df9f3814f8fe3b78f6001212967ca9d6dbaf284fa69e191",
+      "split": "train"
+    },
+    {
+      "id": "10315",
+      "title": "The Persian Literature, Comprising The Shah Nameh, The Rubaiyat, The Divan, and The Gulistan, Volume 1",
+      "sha256_normalized_full": "01145babea80f4921d199ef31a1264a3d2a6d7a6326e94d0bc6af6dfbe8d5ca4",
+      "split": "train"
+    },
+    {
+      "id": "10316",
+      "title": "Roy Blakeley's Adventures in Camp",
+      "sha256_normalized_full": "349c9d7591fa4d83e33ff9f5d57ba72d357a9e25712b081d1cb76310f30988a3",
+      "split": "train"
+    },
+    {
+      "id": "10317",
+      "title": "Betty Gordon at Boarding School; Or, The Treasure of Indian Chasm",
+      "sha256_normalized_full": "d48777af8470949ab1ae892c87ba503efd4283f73f484baf589e6df7904f6a78",
+      "split": "train"
+    },
+    {
+      "id": "10318",
+      "title": "Damon and Delia: A Tale",
+      "sha256_normalized_full": "b44db44abaed4425c315775529ca5708096d1186f2d8f87f5858adfe15c754cd",
+      "split": "train"
+    },
+    {
+      "id": "10319",
+      "title": "Dave Darrin's Third Year at Annapolis; Or, Leaders of the Second Class Midshipmen",
+      "sha256_normalized_full": "c61cfd52327ab83cf66f11471fb16b72b5b7cb80a6e4239ba26d5f48fff8349c",
+      "split": "train"
+    },
+    {
+      "id": "1032",
+      "title": "The Pupil",
+      "sha256_normalized_full": "3eff8f5b67f03e32abed1b3c7408ff1f035c551b4f23c91571a2ec3df32d1968",
+      "split": "train"
+    },
+    {
+      "id": "10320",
+      "title": "Dotty Dimple at Play",
+      "sha256_normalized_full": "c01d57f26dd3f3be533dba306391ded15755b134aff8af7b0aedbe2d080b7798",
+      "split": "validation"
+    },
+    {
+      "id": "10321",
+      "title": "Dragon's blood",
+      "sha256_normalized_full": "b8345f62933c4ecf61dd32123f721d63db243e47d592c4701724351e281173e7",
+      "split": "train"
+    },
+    {
+      "id": "10322",
+      "title": "Miss Prudence: A Story of Two Girls' Lives.",
+      "sha256_normalized_full": "389c0e3dd4d0cf0c771eee2d7737916e6228ec16d92a68578350c101b40c5a8b",
+      "split": "train"
+    },
+    {
+      "id": "10323",
+      "title": "The Rover Boys at College; Or, The Right Road and the Wrong",
+      "sha256_normalized_full": "105334edc8f816f2a2771c870399384ded2e9d6ddf84e1851758e678c1c0db95",
+      "split": "train"
+    },
+    {
+      "id": "10324",
+      "title": "Bull Hunter",
+      "sha256_normalized_full": "80522be373a5460a7f663b068ff8c6714db53bc863c01ad7fab0c188aaccf937",
+      "split": "test"
+    },
+    {
+      "id": "10325",
+      "title": "The Gospel of the Pentateuch: A Set of Parish Sermons",
+      "sha256_normalized_full": "efaf03fd68f6a2c350a218247703734b6731bd94cdda453e10fe3277877b96ad",
+      "split": "train"
+    },
+    {
+      "id": "10326",
+      "title": "David: Five Sermons",
+      "sha256_normalized_full": "2aca247c063b813f26bddf3f0349dad98728c1f9d9f997586389c7f076106c89",
+      "split": "train"
+    },
+    {
+      "id": "10327",
+      "title": "Alias the Lone Wolf",
+      "sha256_normalized_full": "c3b51d53993261e4cb795e30eca4495488f53bcf73a4cb9b5f96eb1fc8ecf25f",
+      "split": "train"
+    },
+    {
+      "id": "10328",
+      "title": "Poems",
+      "sha256_normalized_full": "9e3dc49b08d14b8bc43099cd7bffd3ef8b849e2d257cdbe12754f4257d4e70af",
+      "split": "train"
+    },
+    {
+      "id": "10329",
+      "title": "Snubby Nose and Tippy Toes",
+      "sha256_normalized_full": "51cbf382d217187000acd8bdbe0d16f895ccf8c21f6f93d6e4a883575f6fa64f",
+      "split": "train"
+    },
+    {
+      "id": "1033",
+      "title": "Rose o' the River",
+      "sha256_normalized_full": "372aadb66a0884fe3f1175031974ae8ac677c99ef5a9c6af5686d944481bd445",
+      "split": "train"
+    },
+    {
+      "id": "10330",
+      "title": "Fruitfulness",
+      "sha256_normalized_full": "49fd8bb128ae3ef0557a47216e8415f52667b010811083a0ea022b8b0fa6dcd6",
+      "split": "train"
+    },
+    {
+      "id": "10331",
+      "title": "The Mirror of Literature, Amusement, and Instruction. Volume 12, No. 324, July 26, 1828",
+      "sha256_normalized_full": "1b759a93123638a38a55a065f2b25a98a3ad9be2a0fd580a35c45bf5006c540c",
+      "split": "test"
+    },
+    {
+      "id": "10332",
+      "title": "The Mirror of Literature, Amusement, and Instruction. Volume 12, No. 325, August 2, 1828",
+      "sha256_normalized_full": "8abc19e24e4a9ce3d1c28876483fcb36664b5dac2c3c21c276ad56bcdacf7d9a",
+      "split": "train"
+    },
+    {
+      "id": "10333",
+      "title": "The European Anarchy",
+      "sha256_normalized_full": "fe3374fa7da59e9e2691d15dbe7f93237d852081c78dfe5dbff3ab7df0aa8d9f",
+      "split": "train"
+    },
+    {
+      "id": "10334",
+      "title": "Van 't  viooltje dat weten wilde",
+      "sha256_normalized_full": "35d280bdb178eb13a2c6fee7fc725043f9b133d95e9964dcdaf98bd475d70213",
+      "split": "train"
+    },
+    {
+      "id": "10335",
+      "title": "Children's Rights: A Book of Nursery Logic",
+      "sha256_normalized_full": "74ca04d52d41816e3db6456c2b6814cc96eee362bde72443302ad30f93a7be27",
+      "split": "train"
+    },
+    {
+      "id": "10336",
+      "title": "A Select Collection of Old English Plays, Volume 07",
+      "sha256_normalized_full": "f3c881a2699a1954fbf22c50c18aff19d97d2f1359cf47937e5b2afac92605b7",
+      "split": "train"
+    },
+    {
+      "id": "10337",
+      "title": "Lady into Fox",
+      "sha256_normalized_full": "b1a02eed6b86c3dc26530c05d9debf688e53723cf251762e011c77cf61af7e94",
+      "split": "train"
+    },
+    {
+      "id": "10338",
+      "title": "With the Turks in Palestine",
+      "sha256_normalized_full": "e416973b0842908b98a580f6933633f8f571c1654147b0e644c2fca64ebc2293",
+      "split": "train"
+    },
+    {
+      "id": "10339",
+      "title": "An Antarctic Mystery",
+      "sha256_normalized_full": "b2cbf0e952c6c992330293b430b590e2671df832d73b2cdd5e273daa9b65830e",
+      "split": "train"
+    },
+    {
+      "id": "1034",
+      "title": "Poems",
+      "sha256_normalized_full": "59f3f555d4296ea309b26babc37eedfefe2006afdf007ddc3921027b54cce3ac",
+      "split": "train"
+    },
+    {
+      "id": "10340",
+      "title": "Dab Kinzer: A Story of a Growing Boy",
+      "sha256_normalized_full": "3aaf4b773ef371837c15316ef88f335f4f606d2ce74454abf55dfb8676969621",
+      "split": "test"
+    },
+    {
+      "id": "10341",
+      "title": "The Great Events by Famous Historians, Volume 21\nThe Recent Days (1910-1914)",
+      "sha256_normalized_full": "a39bae611d6c357d05fa4a6993b4ac0bda84540c732b728c6c9c4d5f35947e12",
+      "split": "train"
+    },
+    {
+      "id": "10342",
+      "title": "The Velvet Glove",
+      "sha256_normalized_full": "3b2c31f403f441367bc312a753087bec9a17bc859a627f08d91072b87cde675f",
+      "split": "train"
+    },
+    {
+      "id": "10343",
+      "title": "The Works of Charles and Mary Lamb \u2014 Volume 2\r\nElia and The Last Essays of Elia",
+      "sha256_normalized_full": "3b207f72f695c5d7d7e59ebeb48dd584df4fdab0d87e46fbcc3c33a67c935707",
+      "split": "train"
+    },
+    {
+      "id": "10345",
+      "title": "Domestic Manners of the Americans",
+      "sha256_normalized_full": "687891bddfac473f480aa707662228299748fc08299b400a0c9b81af53e05ec1",
+      "split": "validation"
+    },
+    {
+      "id": "10346",
+      "title": "C'\u00c9tait ainsi...",
+      "sha256_normalized_full": "bf2ca806936219073ff0e6caa3c0b5b10467782028fca104a6fe2624437a28f0",
+      "split": "train"
+    },
+    {
+      "id": "10349",
+      "title": "Naar het middelpunt der Aarde",
+      "sha256_normalized_full": "3e73070dcbb155f05009a73ce8c8998d905d3a88125f9d0f78b8f3a4babaa8f1",
+      "split": "train"
+    },
+    {
+      "id": "1035",
+      "title": "The Man Against the Sky: A Book of Poems",
+      "sha256_normalized_full": "5929ba779ded47ad6f9374d9ac9bfdfd1fad485d995cc920fea207f6b4f8a7c1",
+      "split": "train"
+    },
+    {
+      "id": "10350",
+      "title": "The Works of Samuel Johnson, LL.D. in Eleven Volumes, Volume 06\r\nReviews, Political Tracts, and Lives of Eminent Persons",
+      "sha256_normalized_full": "a0098eb8a40537c0e0345faf25767fcde04fddddc6167ae2eaf67648a2b2577e",
+      "split": "train"
+    },
+    {
+      "id": "10351",
+      "title": "The Works of Samuel Johnson, LL.D. Volume 10\r\nParlimentary Debates I",
+      "sha256_normalized_full": "e63d9327efe3a39f1be3d225efb16609e0270037238acb1af647f7a627313537",
+      "split": "train"
+    },
+    {
+      "id": "10352",
+      "title": "The Works of Samuel Johnson, LL.D. Volume 11.\r\nParlimentary Debates II.",
+      "sha256_normalized_full": "5b5ecc3279045684598496ea53ccd6b4c755dcbeb56700b236d8fa5ad4887f60",
+      "split": "train"
+    },
+    {
+      "id": "10353",
+      "title": "Satyros oder Der verg\u00f6tterte Waldteufel",
+      "sha256_normalized_full": "5e5e45f35d71ddad2e2d51efb3bb2088a1d9f4adbbbacfffce9803291c52892c",
+      "split": "train"
+    },
+    {
+      "id": "10354",
+      "title": "Die Laune des Verliebten\r\nEin Sch\u00e4ferspiel in Versen und einem Akt",
+      "sha256_normalized_full": "f2fae4fb1b9ee5efe52e08fb1b1dfa700e762d7e64fe02ee17b6c0afb6d73d35",
+      "split": "test"
+    },
+    {
+      "id": "10355",
+      "title": "Travels in Morocco, Volume 1.",
+      "sha256_normalized_full": "a1970d7b46e07a78f63cac021e20c7e876518f495037d08a3ac7e3f430bfd98e",
+      "split": "validation"
+    },
+    {
+      "id": "10356",
+      "title": "Travels in Morocco, Volume 2.",
+      "sha256_normalized_full": "2d9b1b545f1015ab765a0652b371ab8086ba557c81f8f40e8a2714e70453d2c8",
+      "split": "train"
+    },
+    {
+      "id": "10357",
+      "title": "Life of Johnson, Volume 4\r\n1780-1784",
+      "sha256_normalized_full": "435dfd114f7650104e3c8a6a55ce2ec278da62ca3a5ce750286bc4eedb4d630e",
+      "split": "train"
+    },
+    {
+      "id": "10358",
+      "title": "The Boss of Little Arcady",
+      "sha256_normalized_full": "ec6afcf0670b7d0c67ac023eb8fcf31fb16a77ba194774077367d73f320538eb",
+      "split": "train"
+    },
+    {
+      "id": "10359",
+      "title": "Aunt Jane's Nieces at Millville",
+      "sha256_normalized_full": "727daee371ef6daa2db67dd3c1ac5aa2aa65944caabfeb60420836b18c2b149e",
+      "split": "train"
+    },
+    {
+      "id": "1036",
+      "title": "Joe Wilson and His Mates",
+      "sha256_normalized_full": "8a05d9c6bbc8891cd3d313321591c961d77db60fd1182a650315cfd4ecc92596",
+      "split": "train"
+    },
+    {
+      "id": "10360",
+      "title": "Kitty's Class Day and Other Stories",
+      "sha256_normalized_full": "97d971147614214897e0830fc4f74b90372ed928e693a5492c1d9bcc409c5178",
+      "split": "train"
+    },
+    {
+      "id": "10361",
+      "title": "The Creative Process in the Individual",
+      "sha256_normalized_full": "b3c28ec1dfe9d25e613bf9454858ddb6c14d8ce2bd472bc9f0fb27ed16213703",
+      "split": "train"
+    },
+    {
+      "id": "10362",
+      "title": "Sketches of the East Africa Campaign",
+      "sha256_normalized_full": "3df3efa6d8782eb3684338e41295a46b3a9a899595c9920a76c1586f9acd8ff3",
+      "split": "train"
+    },
+    {
+      "id": "10363",
+      "title": "The Bravo: A Tale",
+      "sha256_normalized_full": "acd0456dbe7653ad27995bc74c6868c3494312ef222b2bbe97df18fe5ff4bc88",
+      "split": "train"
+    },
+    {
+      "id": "10364",
+      "title": "Yeast: a Problem",
+      "sha256_normalized_full": "94430f2df0b9015072d96234c348c82f81d42382fefb1ee09aa5375316bd2d56",
+      "split": "train"
+    },
+    {
+      "id": "10365",
+      "title": "Precaution: A Novel",
+      "sha256_normalized_full": "0d4dc0b0db1ea301ea045f29dfaece951ef41ff98d7e42a2470e493ca95bed3a",
+      "split": "train"
+    },
+    {
+      "id": "10366",
+      "title": "Freedom's Battle\nBeing a Comprehensive Collection of Writings and Speeches on the Present Situation",
+      "sha256_normalized_full": "9f3f8e9866454ca85e3e1a8dd16cbd207f790f34849de19df0ec7d6a97002c30",
+      "split": "train"
+    },
+    {
+      "id": "10367",
+      "title": "Poems",
+      "sha256_normalized_full": "2ec86e7fb9e2d1de12018c455e7f40f392d73e45795afaff0b4ae71f7d7384ce",
+      "split": "test"
+    },
+    {
+      "id": "10368",
+      "title": "The Vizier of the Two-Horned Alexander",
+      "sha256_normalized_full": "2a39954cef5daf593b6a6e384bab045a8f5613b5fbd4a84d27b65414073dde1f",
+      "split": "train"
+    },
+    {
+      "id": "10369",
+      "title": "Memoir and Diary of John Yeardley, Minister of the Gospel",
+      "sha256_normalized_full": "c47d9982ea7564886847e6173944d7151ffb3d43eff4c79c52030c32b8213e80",
+      "split": "train"
+    },
+    {
+      "id": "1037",
+      "title": "The Life of John Bunyan",
+      "sha256_normalized_full": "cc7bf1f750039db57053eef5df7629ebf373efcd8f8ab507dc83c3ebf74339dd",
+      "split": "train"
+    },
+    {
+      "id": "10370",
+      "title": "Sustained honor: The Age of Liberty Established",
+      "sha256_normalized_full": "eb83a88dc3eee08e3cdf4ce8fcd5dd57676b06138c06c307d829870ec9b1a0d5",
+      "split": "train"
+    },
+    {
+      "id": "10371",
+      "title": "The Cinema Murder",
+      "sha256_normalized_full": "1a34176038f305e7b18395978f551deca61c48046b733b2205f546bef03911b9",
+      "split": "train"
+    },
+    {
+      "id": "10372",
+      "title": "Bunch Grass: A Chronicle of Life on a Cattle Ranch",
+      "sha256_normalized_full": "6bc423d896f3509b014e7095e95ab215e84db054e2434fe1c329e911d5fdf8f9",
+      "split": "train"
+    },
+    {
+      "id": "10373",
+      "title": "The Middle Temple Murder",
+      "sha256_normalized_full": "b039adf7172c98f8b76d4ad2dac9ebdc3a12f7e4492bb5915b5353a5595b4d5a",
+      "split": "validation"
+    },
+    {
+      "id": "10374",
+      "title": "The Ramblin' Kid",
+      "sha256_normalized_full": "fcbd95b07c5dcf8bc3f88a44c1f57a0f6a406ffb647c93eac78f49f1f2096bb2",
+      "split": "train"
+    },
+    {
+      "id": "10375",
+      "title": "England's Antiphon",
+      "sha256_normalized_full": "75a51facf9b6e4e90d47db588503761068ff90b5c17378b3cc0b11b0e83cb91a",
+      "split": "train"
+    },
+    {
+      "id": "10376",
+      "title": "American Indian Stories",
+      "sha256_normalized_full": "7ad43c47b884393b11dd8f93fad7401a2228776effa01c2c9e6a047a206e711a",
+      "split": "test"
+    },
+    {
+      "id": "10377",
+      "title": "The Evil Guest",
+      "sha256_normalized_full": "528765f117ac8c67d8ec46f4701e6627ed43f3c97080afc5ae68ede34fb12b8f",
+      "split": "test"
+    },
+    {
+      "id": "10378",
+      "title": "Autobiography",
+      "sha256_normalized_full": "b2b5dd1d31bd2a39673272e916460eefd5712def58ff683330eafacc2dd83ed0",
+      "split": "train"
+    },
+    {
+      "id": "10379",
+      "title": "At Love's Cost",
+      "sha256_normalized_full": "9acc9a61d699705785f7be63de1fb359e7ffae3a7b45aabaa0f7d2ffab6191e0",
+      "split": "train"
+    },
+    {
+      "id": "1038",
+      "title": "Style",
+      "sha256_normalized_full": "c323538195f8e7888ca139ed216424d77161ac0d9110507db89eacef386f7405",
+      "split": "validation"
+    },
+    {
+      "id": "10380",
+      "title": "Bible Stories and Religious Classics",
+      "sha256_normalized_full": "69bfbe9fef16a01626f66cb12dc481f7f27a737190ede6df1901deb54d4f9ae9",
+      "split": "train"
+    },
+    {
+      "id": "10381",
+      "title": "The History of a Crime\nThe Testimony of an Eye-Witness",
+      "sha256_normalized_full": "cdeced774e8330d47e786d29de14325c85dee48d71b28e7af7c0dbc3ef76f45a",
+      "split": "train"
+    },
+    {
+      "id": "10382",
+      "title": "Memoir of William Watts McNair, Late of \"Connaught House,\" Mussooree, of the Indian Survey Department, the First European Explorer of Kafiristan",
+      "sha256_normalized_full": "9126307f73778722e255a4fa232c99d0d97f4dde0b1854b9f6d1f5b658e24595",
+      "split": "train"
+    },
+    {
+      "id": "10383",
+      "title": "The Maternal Management of Children, in Health and Disease",
+      "sha256_normalized_full": "acf1bdddd98043fb9ab5dd43b80ee2ea41e63662e159e47cf6e9a84ff56d92bc",
+      "split": "train"
+    },
+    {
+      "id": "10384",
+      "title": "Le Pays de l'or",
+      "sha256_normalized_full": "07ec4f5b84e6f3d0200dd1bbe787f1bf82dc2d3cb4265cc170a45b850127b0c4",
+      "split": "train"
+    },
+    {
+      "id": "10385",
+      "title": "Histoire de la R\u00e9volution fran\u00e7aise, Tome 03",
+      "sha256_normalized_full": "cd7e50b829f772bedb66825dc5fbc7f36b2138c3468919a53111856b35af7ff5",
+      "split": "train"
+    },
+    {
+      "id": "10386",
+      "title": "Thoughts on the Necessity of Improving the Condition of the Slaves in the British Colonies\r\nWith a View to Their Ultimate Emancipation; and on the Practicability, the Safety, and the Advantages of the Latter Measure.",
+      "sha256_normalized_full": "39183e053c583544b06f8578907e8667546ef0c551908ac134d4b7319859f026",
+      "split": "validation"
+    },
+    {
+      "id": "10387",
+      "title": "A Century Too Soon: The Age of Tyranny",
+      "sha256_normalized_full": "c39906afc9dd95614837e285e29354604ee7cb42f245ae8915fddc9cb306e1c4",
+      "split": "train"
+    },
+    {
+      "id": "10388",
+      "title": "A Collection of Old English Plays, Volume 1",
+      "sha256_normalized_full": "53653ba6afaf7b2edf2d793574028b81f7dbfab15f119145ff6ab9dd8381f674",
+      "split": "train"
+    },
+    {
+      "id": "10389",
+      "title": "Northern Trails, Book I.",
+      "sha256_normalized_full": "509eb70150624c99c4a73804073c9c814c7e67c0e5f9a3c20012a06b5dfa231c",
+      "split": "train"
+    },
+    {
+      "id": "1039",
+      "title": "Missionary Travels and Researches in South Africa",
+      "sha256_normalized_full": "7436efd03ca7b02cae3e8d311e9a5f6d83b722b2c6fd42972f42f44821d50d74",
+      "split": "test"
+    },
+    {
+      "id": "10390",
+      "title": "The Edinburgh Lectures on Mental Science",
+      "sha256_normalized_full": "ee8c895e804554504824292068d379314cb744e8b99c584df5c76233ed9401cc",
+      "split": "train"
+    },
+    {
+      "id": "10391",
+      "title": "The Wolf's Long Howl",
+      "sha256_normalized_full": "0ed82a173efd97c429847436099ebec2f5e91cda1f75ad1a7374a0a15a29102b",
+      "split": "train"
+    },
+    {
+      "id": "10392",
+      "title": "The Reminiscences of Sir Henry Hawkins (Baron Brampton)",
+      "sha256_normalized_full": "fd1913aa38cc5521968b9719e9dd46b1caa4556917abae3757d1c825ef85f5c6",
+      "split": "validation"
+    },
+    {
+      "id": "10393",
+      "title": "Making the House a Home",
+      "sha256_normalized_full": "f7abb9355905db1ad7142018192c0b6480a117b1de4737095d24d4eb2a5ac842",
+      "split": "validation"
+    },
+    {
+      "id": "10394",
+      "title": "Stolen Treasure",
+      "sha256_normalized_full": "4a14c29970210f0a76ebdaef18ebd79d4bee07ee96db80e63f4e3e74e376f7dd",
+      "split": "train"
+    },
+    {
+      "id": "10395",
+      "title": "Joy and Power: Three Messages with One Meaning",
+      "sha256_normalized_full": "6387113d2fd887eabacf0a38589dedd15bc85b81eefc7e709dbf8b732f50b6c1",
+      "split": "train"
+    },
+    {
+      "id": "10396",
+      "title": "Andy the Acrobat\r\nOr, Out with the Greatest Show on Earth",
+      "sha256_normalized_full": "972d70ec06be267e9bd39d9c37e5670894dcf8611203f631792fd7533d54bb07",
+      "split": "train"
+    },
+    {
+      "id": "10397",
+      "title": "Affairs of State\r\nBeing an Account of Certain Surprising Adventures Which Befell an American Family in the Land of Windmills",
+      "sha256_normalized_full": "1cc71657d252cc882d44848ae31d032ba6ff635ba00efe9307a921671ea3780a",
+      "split": "train"
+    },
+    {
+      "id": "10398",
+      "title": "The American Child",
+      "sha256_normalized_full": "d3cb3c79a02b6c2135ba3d1d032be59e80049c8e2d7e616dc8b39536a1d0831c",
+      "split": "train"
+    },
+    {
+      "id": "10399",
+      "title": "The Story of Louis Riel: The Rebel Chief",
+      "sha256_normalized_full": "4504ba88941349a4c737770ddc8da4cf4ae0b961d6882b255e9bce6bc41817d0",
+      "split": "test"
+    },
+    {
+      "id": "104",
+      "title": "Inaugural Address of Franklin Delano Roosevelt\r\nGiven in Washington, D.C. March 4th, 1933",
+      "sha256_normalized_full": "bde9fab1a030f5ed0d9afc1fea6aefd345b5eba8699217ce51860e8a8bda5ee8",
+      "split": "train"
+    },
+    {
+      "id": "1040",
+      "title": "The Three Taverns: A Book of Poems",
+      "sha256_normalized_full": "11d18cea9f49875b4912a786ca0f5fd25e79a183a68e3126decf2d94a1bb6722",
+      "split": "train"
+    },
+    {
+      "id": "10400",
+      "title": "Historie van Mejuffrouw Sara Burgerhart",
+      "sha256_normalized_full": "6c34a60e8a587a6d369af5ecebbe7a4e48ca1caf429634aa988ac895eef55967",
+      "split": "test"
+    },
+    {
+      "id": "10401",
+      "title": "Personal Memoir of Daniel Drayton, for Four Years and Four Months a Prisoner (for Charity's Sake) in Washington Jail\r\nIncluding a Narrative of the Voyage and Capture of the Schooner Pearl",
+      "sha256_normalized_full": "f7196acfa848ac13c538335e6719bf07a4557193103a90639882f6db889b1b5c",
+      "split": "test"
+    },
+    {
+      "id": "10402",
+      "title": "A Man and His Money",
+      "sha256_normalized_full": "7149d25f2e192d9f4f962224e1d5db36bbe7c187161908fcda57c4e0d96ac74d",
+      "split": "train"
+    },
+    {
+      "id": "10403",
+      "title": "'Twixt France and Spain; Or, A Spring in the Pyrenees",
+      "sha256_normalized_full": "912c5e162127999e9ec5e869ee0798131b18887862c31c91cd47b7cee4929bac",
+      "split": "train"
+    },
+    {
+      "id": "10404",
+      "title": "Man-Size",
+      "sha256_normalized_full": "03392514f3c01a91c6d29b01c838130df811a6782550ba4607db5617b179eb52",
+      "split": "train"
+    },
+    {
+      "id": "10409",
+      "title": "The Crisis of the Naval War",
+      "sha256_normalized_full": "dfe8164fdd784525607b78d8bccc3728b0a4010dae6a88d1192552193b8108c5",
+      "split": "train"
+    },
+    {
+      "id": "1041",
+      "title": "Shakespeare's Sonnets",
+      "sha256_normalized_full": "5a2eb0ef67285a501f13f4559d1bf074dc2dfdd5a4f0d7637865951adf627044",
+      "split": "train"
+    },
+    {
+      "id": "10410",
+      "title": "The Powers and Maxine",
+      "sha256_normalized_full": "7a1ffb93c50e6d3ad5ba99bc6c36d88d1327c442557668e6ce83d68f5c832306",
+      "split": "train"
+    },
+    {
+      "id": "10417",
+      "title": "Love, Life & Work\r\nBeing a Book of Opinions Reasonably Good-Natured Concerning How to Attain the Highest Happiness for One's Self with the Least Possible Harm to Others",
+      "sha256_normalized_full": "6c397a2d5513cecf997510fa721662bb432bb0023aa95c397384f5fc0c94ec62",
+      "split": "train"
+    },
+    {
+      "id": "10418",
+      "title": "The Money Moon: A Romance",
+      "sha256_normalized_full": "08b66f14c76af5acf53786fd7c8e1cc382da92a2968264add869f1e7641761f8",
+      "split": "validation"
+    },
+    {
+      "id": "1042",
+      "title": "A Reading of Life, with Other Poems",
+      "sha256_normalized_full": "924e8515ebaab8689e17f99782e20f4d92317822e0ae37f40aa25c76c2d7efe1",
+      "split": "train"
+    },
+    {
+      "id": "10420",
+      "title": "The Principles of Success in Literature",
+      "sha256_normalized_full": "039e0921681b109e4c040a92139a81e4589b4174b653b63ea19495883a039f81",
+      "split": "train"
+    },
+    {
+      "id": "10421",
+      "title": "The Life of Lord Byron",
+      "sha256_normalized_full": "fead7dc14e0b906ed68f1f892764883c457a1170c9d4ead3de8060555367c7b1",
+      "split": "train"
+    },
+    {
+      "id": "10422",
+      "title": "Caesar Dies",
+      "sha256_normalized_full": "f5e0bb0421369981bef5596fceddff77872bd068d330b092ec64684321e0297b",
+      "split": "train"
+    },
+    {
+      "id": "10425",
+      "title": "Torquato Tasso\r\nEin Schauspiel",
+      "sha256_normalized_full": "196d4107895c2c79ff7c0c6bfa55a86e52f98e9f7486458c73485911bf736af2",
+      "split": "test"
+    },
+    {
+      "id": "10426",
+      "title": "Die nat\u00fcrliche Tochter",
+      "sha256_normalized_full": "23763d57cf30da718e2412d7caf6ca0848c9538f97cea6d93fa3f2922b14214f",
+      "split": "train"
+    },
+    {
+      "id": "10427",
+      "title": "Scientific Essays and Lectures",
+      "sha256_normalized_full": "a3f35e7d30bb7f438ef7d91eaef32e127d98853cc805349dd87ba9ea685773aa",
+      "split": "train"
+    },
+    {
+      "id": "10428",
+      "title": "Die Aufgeregten",
+      "sha256_normalized_full": "c37c0db36ea3ce3173f9c2e9760f1b30c80d711ef7ac2c868776077b0cc653bf",
+      "split": "train"
+    },
+    {
+      "id": "10429",
+      "title": "Miss Lulu Bett",
+      "sha256_normalized_full": "7bcef35b17991abaaea276ecdcaf6e607ff59faa4e0226716c7d6436fcd5dc36",
+      "split": "train"
+    },
+    {
+      "id": "1043",
+      "title": "The Story of Evolution",
+      "sha256_normalized_full": "2b6e848bfd2da029ca50e11f3a4627a8b13d8e6e52b13b2f44699577b1b38400",
+      "split": "train"
+    },
+    {
+      "id": "10430",
+      "title": "Trips to the Moon",
+      "sha256_normalized_full": "780aac5eda30ef7f3e8d4b2b5ec00c643e99da2629be40501a3c5127010fd4d1",
+      "split": "train"
+    },
+    {
+      "id": "10431",
+      "title": "Thirty Years a Slave\r\nFrom Bondage to Freedom: The Institution of Slavery as Seen on the Plantation and in the Home of the Planter: Autobiography of Louis Hughes",
+      "sha256_normalized_full": "0577787f21f190f3505c4c9ad3600e549ae5b01d2694a001d8445be15dcc145d",
+      "split": "train"
+    },
+    {
+      "id": "10432",
+      "title": "Aunt Jane's Nieces out West",
+      "sha256_normalized_full": "3e1de45d4da884261ba539a349664b4d8f8b575fcb37badb1861d4853d422f14",
+      "split": "validation"
+    },
+    {
+      "id": "10433",
+      "title": "A Flock of Girls and Boys",
+      "sha256_normalized_full": "ae0ac2be64a660a971df7cfb286fa30b32cbe3a716737c6a10ba2e47ae464019",
+      "split": "train"
+    },
+    {
+      "id": "10434",
+      "title": "Wyandott\u00e9; Or, The Hutted Knoll: A Tale",
+      "sha256_normalized_full": "fedd71d4c93da995ff09f2c71aa43eeb91516f06a327850b018560f4c9cffa6a",
+      "split": "test"
+    },
+    {
+      "id": "10435",
+      "title": "The Atlantic Monthly, Volume 02, No. 12, October, 1858\r\nA Magazine of Literature, Art, and Politics",
+      "sha256_normalized_full": "3c2184c148a1bfcdcb8ac5f991af3494dcad09dbbe895cbe50ca3dd623e7f323",
+      "split": "train"
+    },
+    {
+      "id": "10436",
+      "title": "Erick and Sally",
+      "sha256_normalized_full": "d7486cb457f0a2b4434fdd5b8253aa8f7db9b523ed665f269414547ca426065b",
+      "split": "train"
+    },
+    {
+      "id": "10437",
+      "title": "Pulpit and Press (6th Edition)",
+      "sha256_normalized_full": "b99b75e6237386c5bcc4ef9cb7183e90c305ba3d85b7a8fbcf001e69be046670",
+      "split": "train"
+    },
+    {
+      "id": "10438",
+      "title": "Up the Hill and Over",
+      "sha256_normalized_full": "130e61bb3bd6b8ab931db50231090e18ac22a48045bdf118feff433936a261c3",
+      "split": "train"
+    },
+    {
+      "id": "10439",
+      "title": "From Yauco to Las Marias\r\nA recent campaign in Puerto Rico by the Independent Regular Brigade under the command of Brig. General Schwan",
+      "sha256_normalized_full": "f4b841d71382c76a7aace04249c46687610164c3254aab9a6ca5a22d1556c6f2",
+      "split": "validation"
+    },
+    {
+      "id": "1044",
+      "title": "Extract from Captain Stormfield's Visit to Heaven",
+      "sha256_normalized_full": "fb533f3588311a41f899417715ed17d1427c4ca65ad70a93728c651d0369c778",
+      "split": "train"
+    },
+    {
+      "id": "10440",
+      "title": "Tutt and Mr. Tutt",
+      "sha256_normalized_full": "54287792cbc44bc7fab8a40f0efe6ba44ce9edb3080b3cf5c6d1f3411dc9f3d9",
+      "split": "train"
+    },
+    {
+      "id": "10441",
+      "title": "The Green Mouse",
+      "sha256_normalized_full": "fb7a908b64e489d1f9308f7fcf52f0074be013b15ed4517bc79b721723bbd4aa",
+      "split": "train"
+    },
+    {
+      "id": "10442",
+      "title": "La Com\u00e9die de la mort",
+      "sha256_normalized_full": "95402c1e707df1a27093490614919d1bd581f325487d23371f85397a80e14304",
+      "split": "train"
+    },
+    {
+      "id": "10443",
+      "title": "The Rayner-Slade Amalgamation",
+      "sha256_normalized_full": "0b68f87af5e592f51c4b50b35ea94e8b43553809addc69e4c980e032d592304e",
+      "split": "train"
+    },
+    {
+      "id": "10444",
+      "title": "The Peace Negotiations: A Personal Narrative",
+      "sha256_normalized_full": "3a80ea3affe8307399c7cfed2ad5c2f3bb832a25983f217271b2d33980a8bb3b",
+      "split": "train"
+    },
+    {
+      "id": "10445",
+      "title": "American Big Game in Its Haunts: The Book of the Boone and Crockett Club",
+      "sha256_normalized_full": "e5ebe95d2dbaa41beccade9709416855228a0a01801b55d07b248febab100eb2",
+      "split": "train"
+    },
+    {
+      "id": "10446",
+      "title": "The Green Flag, and Other Stories of War and Sport",
+      "sha256_normalized_full": "23d7d21c02f3311d62243e719e8c9cfc32378fe7695ebbca94605b6d2e1355cd",
+      "split": "train"
+    },
+    {
+      "id": "10447",
+      "title": "October Vagabonds",
+      "sha256_normalized_full": "7b273017ab70209de693de6ebe8104a360b56c191234e362f02bd4d37312620b",
+      "split": "train"
+    },
+    {
+      "id": "10448",
+      "title": "The Anti-Slavery Harp: A Collection of Songs for Anti-Slavery Meetings",
+      "sha256_normalized_full": "19ed2642548f5eb2a5d0a2527e3e252e90957968ccfa425aa8fc604be13ec280",
+      "split": "train"
+    },
+    {
+      "id": "10449",
+      "title": "Burnham Breaker",
+      "sha256_normalized_full": "03c274007941d23e0ed458c1996fda36e9fcac5979631bd54e1cc2eff66f2df3",
+      "split": "train"
+    },
+    {
+      "id": "1045",
+      "title": "Venus and Adonis",
+      "sha256_normalized_full": "023599d71130e35f0a911604db435af2dd86d8000bc9792bc79e7b7eae9ce54e",
+      "split": "test"
+    },
+    {
+      "id": "10450",
+      "title": "Punch, or the London Charivari, Volume 153, August 22, 1917",
+      "sha256_normalized_full": "fc0635e7363c982f1c0093fa2da41b63cc8acc962a8d054ae4147521364db5ca",
+      "split": "train"
+    },
+    {
+      "id": "10451",
+      "title": "Life of Johnson, Volume 5\r\nTour to the Hebrides (1773) and Journey into North Wales (1774)",
+      "sha256_normalized_full": "187ee059d1b2827374ebe5dad2257733c9b7ce622a207a9b38591dab31a83fb9",
+      "split": "train"
+    },
+    {
+      "id": "10452",
+      "title": "Peter's Mother",
+      "sha256_normalized_full": "38e2bdffbf8fa33931e6461cd84e84507bcab138e5ee7bcfa890bf5731ea745e",
+      "split": "train"
+    },
+    {
+      "id": "10453",
+      "title": "A Practical Physiology: A Text-Book for Higher Schools",
+      "sha256_normalized_full": "41e81ab4f904eba38e7ac0bda45d19b7ed8fa50d827efeac4a32efc46ce4fd74",
+      "split": "test"
+    },
+    {
+      "id": "10454",
+      "title": "Tales for Young and Old",
+      "sha256_normalized_full": "a6cd70dd6f6b69687a8fac726ddcf02eaf5dc6cda2e63f6f787390b3a4886ed1",
+      "split": "train"
+    },
+    {
+      "id": "10455",
+      "title": "A Golden Book of Venice",
+      "sha256_normalized_full": "8c46be4a7c1984ccc062dc039bd76a1a3689b269ee62d73f7fe382ee808fe868",
+      "split": "train"
+    },
+    {
+      "id": "10456",
+      "title": "The Atlantic Monthly, Volume 02, No. 11, September, 1858\r\nA Magazine of Literature, Art, and Politics",
+      "sha256_normalized_full": "ebd76d3fafedd71735f919dc6512d3aecc2d716ac57647afdbfb4e7a70e8564e",
+      "split": "train"
+    },
+    {
+      "id": "10457",
+      "title": "The Lonely Dancer and Other Poems",
+      "sha256_normalized_full": "ad28378a9e4397c703f01ac0f70296703889100030a80a6a51178e391c1e659f",
+      "split": "train"
+    },
+    {
+      "id": "10458",
+      "title": "Three short works\nThe Dance of Death, the Legend of Saint Julian the Hospitaller, a Simple Soul.",
+      "sha256_normalized_full": "f8f2a6a178b58b7fc40265c15da4c04a3b3d5ccadaa5a73aced24ca9fa987cf9",
+      "split": "train"
+    },
+    {
+      "id": "10459",
+      "title": "The Celtic Twilight",
+      "sha256_normalized_full": "745120ea1a937386ff68b8f3ee006781ebbb981b3e38d6cb3257b26d16e42865",
+      "split": "train"
+    },
+    {
+      "id": "1046",
+      "title": "God, the Invisible King",
+      "sha256_normalized_full": "631c0d550015797978674be3f81577bd918b2ce82622c1ab46b5f4a2b856892c",
+      "split": "train"
+    },
+    {
+      "id": "10460",
+      "title": "When Day is Done",
+      "sha256_normalized_full": "c5ad94c457d83d337512d58a6d0a8d6d3ebf39fdfbdccb81bbd0eb73531aaa94",
+      "split": "train"
+    },
+    {
+      "id": "10461",
+      "title": "Journals of Australian Explorations",
+      "sha256_normalized_full": "5427491ab35c554f8f00f36315e318ae5a36396f1ff66648c31f078ad410b634",
+      "split": "train"
+    },
+    {
+      "id": "10462",
+      "title": "Clarissa Harlowe; or the history of a young lady \u2014 Volume 4",
+      "sha256_normalized_full": "7bb88e2d33ffdf043e021f0a4285d327b18bc8c7c64bd88b8dff42d11706fcc1",
+      "split": "train"
+    },
+    {
+      "id": "10463",
+      "title": "The Little House in the Fairy Wood",
+      "sha256_normalized_full": "ae6590458411036d20cbcfa362fdd3befcd03ad0614f523664ae25f6ed985142",
+      "split": "validation"
+    },
+    {
+      "id": "10464",
+      "title": "A Child's Anti-Slavery Book\nContaining a Few Words about American Slave Children and Stories\nof Slave-Life.",
+      "sha256_normalized_full": "d005f172a8bdfea2f13537cce5a4c849697abe8543233f1bbd30b8573f3f1da1",
+      "split": "validation"
+    },
+    {
+      "id": "10465",
+      "title": "The Outdoor Girls of Deepdale; Or, camping and tramping for fun and health",
+      "sha256_normalized_full": "29718592cb7ff343e820b367199644b8e4ecceca5e0e4ee6a77837cf362d9531",
+      "split": "train"
+    },
+    {
+      "id": "10466",
+      "title": "Little Saint Elizabeth and Other Stories",
+      "sha256_normalized_full": "d01c301198b2375f0c1b811ff68620d7b0a5c41a2a996f9b7e2750e222d7b270",
+      "split": "train"
+    },
+    {
+      "id": "10467",
+      "title": "A Select Collection of Old English Plays, Volume 08",
+      "sha256_normalized_full": "8c7bff5ea6d89a8ae146a6d50686db856dce17babbd98af5f3d042523d24ce7b",
+      "split": "train"
+    },
+    {
+      "id": "10468",
+      "title": "Aunt Jane's Nieces in Society",
+      "sha256_normalized_full": "8b19fcb9d486fec5de6eb6b46b1314920cc57086ad7c8a9377a364bac8043c74",
+      "split": "validation"
+    },
+    {
+      "id": "10469",
+      "title": "Johnny Crow's Garden",
+      "sha256_normalized_full": "c263d520b652354198528aef1ce3576be05ef604aa6dacfa64409d82b03adb93",
+      "split": "test"
+    },
+    {
+      "id": "1047",
+      "title": "The New Machiavelli",
+      "sha256_normalized_full": "e24a1be672be6efe3dcc5bf31ab941ca4f874ad5674e5ce17c58b13a5285e427",
+      "split": "train"
+    },
+    {
+      "id": "10471",
+      "title": "The World's Greatest Books \u2014 Volume 01 \u2014 Fiction",
+      "sha256_normalized_full": "0ffd610bd5890ec6519908887392d0520818defa5bea50541698a044f7c99ec6",
+      "split": "train"
+    },
+    {
+      "id": "10472",
+      "title": "Arthurian Chronicles: Roman de Brut",
+      "sha256_normalized_full": "578e3edc23548d9ad839f94bf0e98ec1fe4e90f0a18fed81f5561fce450049f4",
+      "split": "train"
+    },
+    {
+      "id": "10473",
+      "title": "The Heart of the Range",
+      "sha256_normalized_full": "7f3ad4ae7c573acdb85ca716e14da9708e16d5bf7c508b66f294baf4ee99652e",
+      "split": "train"
+    },
+    {
+      "id": "10474",
+      "title": "The Lost Naval Papers",
+      "sha256_normalized_full": "d289f85b8dd076108397c9d1696985afbc80b8608d78c9ccbfd4f06b5fd5dba9",
+      "split": "train"
+    },
+    {
+      "id": "10475",
+      "title": "The Mirror of Literature, Amusement, and Instruction. Volume 12, No. 326, August 9, 1828",
+      "sha256_normalized_full": "c49eab40b823784312fadaa773cea13ada2bfc820c047b40520d0d2ffc329b2c",
+      "split": "train"
+    },
+    {
+      "id": "10476",
+      "title": "The Vanishing Man: A Detective Romance",
+      "sha256_normalized_full": "2e73c8bee29f63159b6d3bdd10a71abc409348be8646df87fa666550ba754550",
+      "split": "train"
+    },
+    {
+      "id": "10477",
+      "title": "Beacon Lights of History, Volume 01: The Old Pagan Civilizations",
+      "sha256_normalized_full": "afe1c06c9f2a776e8f58a43401c9c65b1c19b9abccc2e288b790891da86bb9e2",
+      "split": "train"
+    },
+    {
+      "id": "10478",
+      "title": "Beacon Lights of History, Volume 02: Jewish Heroes and Prophets",
+      "sha256_normalized_full": "72a824a7055f750e7c64280d6284a620e6b457d9217c3bd34756c4a4a85d47e9",
+      "split": "train"
+    },
+    {
+      "id": "10479",
+      "title": "Our Churches and Chapels: Their Parsons, Priests, & Congregations\r\nBeing a Critical and Historical Account of Every Place of Worship in Preston",
+      "sha256_normalized_full": "eddba6216559e29fd6f8b14a8cb30364018028fb94bf9f4f74f3958810ddb9e4",
+      "split": "test"
+    },
+    {
+      "id": "1048",
+      "title": "The Ruling Passion: Tales of Nature and Human Nature",
+      "sha256_normalized_full": "6b51c11fdcfc52fb2c1b65a54f1b0ca2501cba5c51ebdc3236f3bfa5a9d28ccc",
+      "split": "train"
+    },
+    {
+      "id": "10480",
+      "title": "Kauppa-Lopo",
+      "sha256_normalized_full": "b8ad1c67d89e6dd371ae03a44f676851f6d652ae586e192b57a6887c849e48b6",
+      "split": "train"
+    },
+    {
+      "id": "10481",
+      "title": "Rautatie",
+      "sha256_normalized_full": "7e30a72e15a675465ba6a1b68a65f64f3be5ebee6bd7a9e4c968b6bd601b6fcd",
+      "split": "train"
+    },
+    {
+      "id": "10482",
+      "title": "The Young Mother: Management of Children in Regard to Health",
+      "sha256_normalized_full": "e80f40a1c5dd4d83552a3a67a78607417f88975184b1030d53912a5608acdeae",
+      "split": "train"
+    },
+    {
+      "id": "10483",
+      "title": "Short Stories Old and New",
+      "sha256_normalized_full": "7d8108e5f5b17e2b632a2a623b3844b39f0ffd369011a4f527fb56d4ba2c9038",
+      "split": "train"
+    },
+    {
+      "id": "10484",
+      "title": "Beacon Lights of History, Volume 03: Ancient Achievements",
+      "sha256_normalized_full": "ff8c4287337d1071e7763973315427de8cc04eaa07fd13566463d5f34d85eea1",
+      "split": "train"
+    },
+    {
+      "id": "10485",
+      "title": "Experiments in Government and the Essentials of the Constitution",
+      "sha256_normalized_full": "16cee07e832cf337363301c0cf6616dc71e897acaa66e1c3486278d9d7cc40c7",
+      "split": "train"
+    }
+  ],
+  "document_duplicates": 0,
+  "exact_paragraphs_removed": 493,
+  "near_train_eval_paragraphs_removed_12gram": 38,
+  "benchmark_overlap_paragraphs_removed": 0,
+  "old_raw_train_overlap_test_paragraphs_removed_12gram": 0,
+  "counts": {
+    "train": {
+      "paragraphs": 14055,
+      "documents": 321,
+      "characters": 4822057
+    },
+    "validation": {
+      "paragraphs": 1376,
+      "documents": 34,
+      "characters": 518360
+    },
+    "test": {
+      "paragraphs": 2049,
+      "documents": 43,
+      "characters": 638950
+    }
+  },
+  "limitations": "12-word contiguous matching and exact paragraph/document hashes do not establish absence of paraphrases, short overlaps, or contamination from undocumented historical corpora; the final sample is document-disjoint only from this pilot's training/validation."
+}
