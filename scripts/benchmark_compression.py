@@ -39,11 +39,11 @@ def measure(texts: Sequence[str], aicl: Any, gpt: Any) -> dict[str, Any]:
     }
 
 
-def run(vocab: Path | None, unseen_path: Path) -> dict[str, Any]:
+def run(vocab: Path | None, unseen_path: Path, mode: str = "bpe") -> dict[str, Any]:
     import tiktoken
     from aicl.tokenizer import AICLTokenizer
 
-    aicl = AICLTokenizer(vocab)
+    aicl = AICLTokenizer(vocab, mode=mode)
     gpt = tiktoken.get_encoding("o200k_base")
     unseen = json.loads(unseen_path.read_text(encoding="utf-8"))
     if not isinstance(unseen, dict) or not all(
@@ -64,9 +64,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vocab", type=Path, help="Vocabulary path; defaults to the packaged vocabulary")
     parser.add_argument("--unseen", type=Path, default=ROOT / "scripts" / "unseen_eval.json")
+    parser.add_argument("--mode", choices=("bpe", "optimal"), default="bpe")
     args = parser.parse_args(argv)
     try:
-        result = run(args.vocab, args.unseen)
+        result = run(args.vocab, args.unseen, args.mode)
     except (ImportError, OSError, ValueError) as error:
         parser.exit(2, f"benchmark_compression: {error}\n")
     print(json.dumps(result, indent=2))

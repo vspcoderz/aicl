@@ -1,7 +1,10 @@
 """Regression tests for the compression benchmark's measurement contract."""
+import contextlib
+import io
 import unittest
+from unittest.mock import patch
 
-from scripts.benchmark_compression import measure
+from scripts.benchmark_compression import main, measure
 
 
 class FakeAicl:
@@ -28,6 +31,12 @@ class CompressionBenchmarkTests(unittest.TestCase):
 
     def test_empty_population_has_no_ratio(self):
         self.assertIsNone(measure([], FakeAicl(), FakeGpt())["gpt4o_per_aicl"])
+
+    def test_cli_forwards_optimal_mode(self):
+        result = {name: {"roundtrip_failures": 0} for name in ("bench8", "heldout55", "unseen600")}
+        with patch("scripts.benchmark_compression.run", return_value=result) as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["--mode", "optimal"]), 0)
+        self.assertEqual(run.call_args.args[2], "optimal")
 
     def test_reports_roundtrip_failure(self):
         class BrokenAicl(FakeAicl):

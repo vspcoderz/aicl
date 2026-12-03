@@ -56,7 +56,7 @@ The following historical results cover 600 corpus lines and hand-written probes.
 | Held-out 50 probes (8 domains) | **1.20×** | ✅ |
 | ALL-CAPS rant (playground stress test) | **1.24×** | ✅ |
 
-> For the current packaged vocabulary, run `python scripts/benchmark_compression.py` with `tiktoken` installed. It compares each text independently with GPT-4o (`o200k_base`) and checks exact AICL round trips. `uv run python scripts/eval_all.py` also checks vocabulary structure and reports per-domain AICL counts.
+> For the current packaged vocabulary, run `python scripts/benchmark_compression.py` with `tiktoken` installed. Add `--mode optimal` to evaluate the experimental native optimal encoder. Both modes compare each text independently with GPT-4o (`o200k_base`) and check exact AICL round trips. `uv run python scripts/eval_all.py` also checks vocabulary structure and reports per-domain AICL counts.
 
 ---
 
