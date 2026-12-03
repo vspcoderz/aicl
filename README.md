@@ -43,9 +43,9 @@
 
 > Total pipeline: **5.04×** (Stage 1 dictionary: 2.91×, Stage 2 BPE: 1.73×). Every result is lossless — `decode(encode(x)) === x`.
 
-### 🎯 The number that matters: *unseen* text
+### 🎯 Evaluation on development text
 
-Benchmarks mean nothing if the tokenizer memorized them. Below, **none** of the text was in training — 600 lines pulled from a 12.6M-line corpus the tokenizer never saw, plus 50 handcrafted probes:
+The following historical results cover 600 corpus lines and hand-written probes. These sets have been used during vocabulary development, and their provenance does not establish that they are disjoint from all training data. Treat them as validation, not an independent final test. Results below describe an earlier vocabulary and may differ from the packaged version.
 
 | Eval set | vs GPT-4o | Lossless |
 |---|---:|:---:|
@@ -56,7 +56,7 @@ Benchmarks mean nothing if the tokenizer memorized them. Below, **none** of the 
 | Held-out 50 probes (8 domains) | **1.20×** | ✅ |
 | ALL-CAPS rant (playground stress test) | **1.24×** | ✅ |
 
-> Evaluate it yourself: `uv run python scripts/eval_all.py` — 658 texts, structural sanity check, per-domain breakdown.
+> For the current packaged vocabulary, run `python scripts/benchmark_compression.py` with `tiktoken` installed. It compares each text independently with GPT-4o (`o200k_base`) and checks exact AICL round trips. `uv run python scripts/eval_all.py` also checks vocabulary structure and reports per-domain AICL counts.
 
 ---
 
