@@ -10,3 +10,8 @@ build/
 dist/
 *.so
 .bg-logs/
+
+# Local scratch / personal / junk
+PLAN.md
+.gitconfig
+.wget-hsts
