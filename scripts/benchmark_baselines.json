@@ -1,0 +1,34 @@
+{
+  "Common English": {
+    "gpt4o": 32,
+    "gpt4": 32
+  },
+  "Code": {
+    "gpt4o": 36,
+    "gpt4": 36
+  },
+  "SQL": {
+    "gpt4o": 73,
+    "gpt4": 73
+  },
+  "API": {
+    "gpt4o": 73,
+    "gpt4": 73
+  },
+  "Shell": {
+    "gpt4o": 83,
+    "gpt4": 83
+  },
+  "Markdown": {
+    "gpt4o": 43,
+    "gpt4": 43
+  },
+  "Paths": {
+    "gpt4o": 72,
+    "gpt4": 73
+  },
+  "Prompt": {
+    "gpt4o": 15,
+    "gpt4": 16
+  }
+}
