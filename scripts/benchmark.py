@@ -53,15 +53,28 @@ def load_baselines(path: Path | None) -> dict[str, dict[str, int]]:
     return result
 
 
-def measure(vocab: Any, tokenize: Any, baselines: Mapping[str, Mapping[str, int]]) -> list[dict[str, Any]]:
+def measure(
+    vocab: Any,
+    tokenize: Any,
+    baselines: Mapping[str, Mapping[str, int]],
+    mode: str = "pair",
+) -> list[dict[str, Any]]:
     from aicl import encode
 
+    optimal = None
+    if mode in ("optimal", "pair"):
+        from aicl import AICLTokenizer
+
+        optimal = AICLTokenizer(vocab, mode=mode)
     rows: list[dict[str, Any]] = []
     for name, text in BENCH:
         started = time.perf_counter()
-        encoded = encode(text)
-        aicl = _result_output(encoded)
-        ids = tokenize(aicl, vocab)
+        if optimal is not None:
+            ids = optimal.encode(text)
+        else:
+            encoded = encode(text)
+            aicl = _result_output(encoded)
+            ids = tokenize(aicl, vocab)
         elapsed_ms = (time.perf_counter() - started) * 1000
         row: dict[str, Any] = {
             "name": name,
@@ -217,6 +230,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--vocab", type=Path, default=ROOT / "tokenizer" / "vocab.json")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "assets")
     parser.add_argument("--baselines", type=Path, help="optional JSON with per-test GPT/LLaMA counts")
+    parser.add_argument("--mode", choices=("bpe", "optimal", "pair"), default="pair")
     parser.add_argument("--no-svg", action="store_true")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args(argv)
@@ -235,7 +249,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     _load, tokenize, _detokenize = _tokenizer_api()
     vocab = _load_vocab(args.vocab)
-    rows = measure(vocab, tokenize, load_baselines(args.baselines))
+    rows = measure(vocab, tokenize, load_baselines(args.baselines), args.mode)
     merge_count, max_length, _version = vocab_summary(vocab)
     for row in rows:
         baseline = ", ".join(f"{key}={row[key]}" for key in ("gpt3", "gpt4", "gpt4o", "gpt5", "llama") if row[key] is not None)
@@ -247,7 +261,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"vocab {merge_count} merges maxLen={max_length}; total AICL={sum(row['aicl'] for row in rows)}")
     if not args.no_svg:
         args.out_dir.mkdir(parents=True, exist_ok=True)
-        subtitle = f"{merge_count} merges · max {max_length} PUA/token · 8 tests"
+        subtitle = f"{merge_count} merges · max {max_length} PUA/token · 8 tests · {args.mode}"
         (args.out_dir / "benchmark.svg").write_text(
             _bar_chart(rows, title="AICL vs GPT-4o — tokens (lower is better)", subtitle=subtitle, all_tokenizers=False),
             encoding="utf-8",

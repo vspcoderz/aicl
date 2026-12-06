@@ -39,7 +39,7 @@ def measure(texts: Sequence[str], aicl: Any, gpt: Any) -> dict[str, Any]:
     }
 
 
-def run(vocab: Path | None, unseen_path: Path, mode: str = "bpe") -> dict[str, Any]:
+def run(vocab: Path | None, unseen_path: Path, mode: str = "pair") -> dict[str, Any]:
     import tiktoken
     from aicl.tokenizer import AICLTokenizer
 
@@ -64,7 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vocab", type=Path, help="Vocabulary path; defaults to the packaged vocabulary")
     parser.add_argument("--unseen", type=Path, default=ROOT / "scripts" / "unseen_eval.json")
-    parser.add_argument("--mode", choices=("bpe", "optimal"), default="bpe")
+    parser.add_argument("--mode", choices=("bpe", "optimal", "pair"), default="pair")
     args = parser.parse_args(argv)
     try:
         result = run(args.vocab, args.unseen, args.mode)

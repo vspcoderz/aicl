@@ -11,7 +11,7 @@ from typing import Sequence
 from .decoder import decode
 from .encoder import encode
 from .stats import stats_for
-from .tokenizer import load_tokenizer, save_tokenizer, tokenize, train_tokenizer
+from .tokenizer import AICLTokenizer, load_tokenizer, save_tokenizer, tokenize, train_tokenizer
 from .trainer import train_bpe
 from .vision import render
 
@@ -26,7 +26,7 @@ USAGE
   aicl decode \"AICL\"                       # AICL symbols -> text
   aicl stats [--visual] file               # compression stats
   aicl train <corpus> [--merges N] [--device auto|cuda|mps|cpu] [--batch-merges K]
-  aicl tok [--train <corpus>] \"text\"       # tokenize AICL -> token IDs
+  aicl tok [--train <corpus>] [--optimal|--compare|--bpe] \"text\"  # tokenize AICL -> token IDs
 
 OPTIONS
   --visual         ANSI-colored step-by-step view
@@ -35,6 +35,9 @@ OPTIONS
   --batch-merges K non-conflicting merges per GPU pass (default 1)
   --aliases        pre-fuse trailing-space and caps aliases
   --ext-aliases    also pre-fuse trailing punctuation aliases
+  --optimal        use the shortest-path encoder (fewest tokens; needs native ext)
+  --compare        print BPE, optimal and pair token counts side by side
+  --bpe            legacy plain-BPE token IDs (default: compositional pair IDs)
 """
 
 
@@ -167,7 +170,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             vocab = train_tokenizer([encode(sentence)["output"] for sentence in sentences], {"numMerges": 4096})
         text = _read_input(positional[-1] if positional else "")
         aicl_text = encode(text)["output"]
-        ids = tokenize(aicl_text, vocab)
+        if has("--compare"):
+            bpe_ids = tokenize(aicl_text, vocab)
+            opt_ids = AICLTokenizer(vocab, mode="optimal").encode(text)
+            pair_ids = AICLTokenizer(vocab, mode="pair").encode(text)
+            aicl_chars = len(aicl_text)
+            for label, ids in (("BPE", bpe_ids), ("Optimal", opt_ids), ("Pair", pair_ids)):
+                reduction = (1 - len(ids) / aicl_chars) * 100 if aicl_chars else 0
+                print(f"{label:<8} tokens={len(ids):>6}  reduction={reduction:.1f}%")
+            gain = (1 - len(opt_ids) / len(bpe_ids)) * 100 if bpe_ids else 0
+            print(f"Optimal saves {gain:.1f}% of BPE tokens")
+            pgain = (1 - len(pair_ids) / len(bpe_ids)) * 100 if bpe_ids else 0
+            print(f"Pair saves {pgain:.1f}% of BPE tokens")
+            return 0
+        if has("--optimal"):
+            ids = AICLTokenizer(vocab, mode="optimal").encode(text)
+        elif has("--bpe"):
+            ids = tokenize(aicl_text, vocab)
+        else:
+            ids = AICLTokenizer(vocab, mode="pair").encode(text)
         if has("--ids"):
             print(" ".join(str(token_id) for token_id in ids))
         else:
