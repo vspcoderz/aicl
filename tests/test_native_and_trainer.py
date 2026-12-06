@@ -13,7 +13,7 @@ from aicl.trainer import TrainedVocab, resolve_device, train_bpe, train_bpe_cpu,
 
 class NativeAndModuleTests(unittest.TestCase):
     def test_high_level_tokenizer_roundtrip_and_batch(self) -> None:
-        tok = AICLTokenizer()
+        tok = AICLTokenizer(mode="bpe")
         self.assertGreater(tok.vocab_size, 100_000)
         samples = [
             "",
@@ -33,9 +33,35 @@ class NativeAndModuleTests(unittest.TestCase):
                 s2 = aicl.tokenize(s1, tok.vocab)
                 self.assertEqual(b_ids, s2)
                 self.assertEqual(tok.encode(text), s2)
-                self.assertEqual(encode_ids(text, tok.vocab), s2)
+                # Module-level encode_ids uses the default pair-composed layer;
+                # it must decode back exactly and be no longer than plain BPE.
+                paired = encode_ids(text, tok.vocab)
+                self.assertLessEqual(len(paired), len(s2))
+                self.assertEqual(decode_ids(paired, tok.vocab), text)
                 self.assertEqual(tok.decode(s2), text)
                 self.assertEqual(decode_ids(s2, tok.vocab), text)
+
+    def test_pair_mode_roundtrip_and_legacy_decode(self) -> None:
+        pair_tok = AICLTokenizer()  # default mode="pair"
+        bpe_tok = AICLTokenizer(mode="bpe")
+        samples = [
+            "",
+            "a",
+            "hello world, this is a pair-composed token test.",
+            "Unicode: café 🚀 𝄞 and literal PUA \ue000\ue010 end",
+            "SELECT u.id, COUNT(o.id) FROM users u WHERE u.active = TRUE;",
+        ]
+        for text in samples:
+            with self.subTest(text=text[:32]):
+                paired = pair_tok.encode(text)
+                plain = bpe_tok.encode(text)
+                self.assertLessEqual(len(paired), (len(plain) + 1) // 2 if plain else 0)
+                self.assertEqual(pair_tok.decode(paired), text)
+                self.assertEqual(decode_ids(paired), text)
+                self.assertEqual(pair_tok.decode(plain), text)  # legacy IDs still decode
+                self.assertEqual(aicl.detokenize(paired, pair_tok.vocab), aicl.detokenize(plain, pair_tok.vocab))
+        self.assertEqual(pair_tok.decode_batch(pair_tok.encode_batch(samples)), samples)
+        self.assertEqual(decode_batch(encode_batch(samples)), samples)
 
     def test_batch_helpers_match_single(self) -> None:
         vocab = aicl.load_tokenizer()

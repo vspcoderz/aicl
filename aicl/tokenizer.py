@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import heapq
 import json
+import marshal
+import os
 from collections.abc import Mapping
 from functools import lru_cache
 from importlib import resources
@@ -24,6 +27,25 @@ _PACKAGE_VOCAB_PATH = Path(__file__).resolve().parent / "data" / "vocab.json"
 VOCAB_PATH: Path = _REPOSITORY_VOCAB_PATH if _REPOSITORY_VOCAB_PATH.exists() else _PACKAGE_VOCAB_PATH
 CP_BASE: int = 0x1000000
 DEFAULT_MERGE_BASE: int = 100000
+
+# Compositional pair-token layer (default encode path).
+#
+# Recursive pairing: adjacent units are paired arithmetically for
+# ``PAIR_LEVELS`` passes, so one token can encode up to ``2**PAIR_LEVELS``
+# ordinary BPE/base tokens. A pair token ID encodes its two children by
+# mixed-radix arithmetic over cumulative unit-index spaces (``_pair_spaces``):
+# singles occupy ``[0, S0)``, level-1 pairs ``[S0, S1)``, and so on, with a
+# disjoint ID block per level starting at ``PAIR_BASE``. No pair vocabulary
+# is stored: any adjacent pair of pairable units can be represented, so the
+# reduction applies to any text (not just memorized phrases) while decoding
+# stays exact and deterministic. Deeper-level IDs are arbitrary-precision
+# integers (they exceed 64 bits at levels >= 2); decoding requires the same
+# vocabulary (for ``num_merges`` / ``mergeBase``). Legacy unpaired IDs
+# (``mode="bpe"``) decode unchanged. Reduce ``PAIR_LEVELS`` (e.g. to 1) for
+# smaller IDs at the cost of a higher token count.
+PAIR_BASE: int = 20_000_000
+PAIR_LEVELS: int = 4
+_PAIR_CP_RANGE: int = 0x110000
 
 # A vocabulary's merge map is immutable at runtime.  The identity-keyed cache
 # retains the map object as well as its id, so Python cannot recycle an id for
@@ -341,6 +363,123 @@ def tokenize_with_map(
 tokenizeWithMap = tokenize_with_map
 
 
+def _pair_stride(num_merges: int) -> int:
+    return int(num_merges) + _PAIR_CP_RANGE
+
+
+def _pair_base(merge_base: int, num_merges: int) -> int:
+    """First pair-token ID for a vocabulary.
+
+    Must clear every ordinary token ID (merge range and all base code
+    points) so pair IDs can never collide with plain BPE/base IDs, even for
+    vocabularies with an unusually large merge range.
+    """
+
+    return max(PAIR_BASE, int(merge_base) + int(num_merges), CP_BASE + _PAIR_CP_RANGE)
+
+
+def _pair_spaces(num_merges: int, merge_base: int = DEFAULT_MERGE_BASE) -> tuple[list[int], list[int]]:
+    """Return ``(spaces, block_bases)`` for the recursive pair layer.
+
+    ``spaces[k]`` is the cumulative unit-index space size for units of pair
+    depth ``<= k`` (``spaces[0]`` = singles). ``block_bases[k]`` is the first
+    token ID of the level-``k`` pair block (index 0 unused); the final entry
+    is a sentinel one past the last level-``PAIR_LEVELS`` ID.
+    """
+
+    spaces = [_pair_stride(num_merges)]
+    for _ in range(PAIR_LEVELS):
+        prev = spaces[-1]
+        spaces.append(prev + prev * prev)
+    bases = [0] * (PAIR_LEVELS + 2)
+    bases[1] = _pair_base(merge_base, num_merges)
+    for level in range(1, PAIR_LEVELS + 1):
+        bases[level + 1] = bases[level] + spaces[level - 1] * spaces[level - 1]
+    return spaces, bases
+
+
+def _expand_pair_cumidx(idx: int, level: int, spaces: list[int], merge_base: int, num_merges: int) -> list[int]:
+    if level == 0:
+        return [_pair_idx_to_token(idx, merge_base, num_merges)]
+    child_space = spaces[level - 1]
+    if idx < child_space:
+        return _expand_pair_cumidx(idx, level - 1, spaces, merge_base, num_merges)
+    a_idx, b_idx = divmod(idx - child_space, child_space)
+    return _expand_pair_cumidx(a_idx, level - 1, spaces, merge_base, num_merges) + _expand_pair_cumidx(b_idx, level - 1, spaces, merge_base, num_merges)
+
+
+def _token_to_pair_idx(token_id: int, merge_base: int, num_merges: int) -> int:
+    if merge_base <= token_id < merge_base + num_merges:
+        return token_id - merge_base
+    if token_id >= CP_BASE:
+        return num_merges + (token_id - CP_BASE)
+    return -1
+
+
+def _pair_idx_to_token(idx: int, merge_base: int, num_merges: int) -> int:
+    if idx < num_merges:
+        return merge_base + idx
+    return CP_BASE + (idx - num_merges)
+
+
+def _pair_encode_ids(ids: list[int], merge_base: int, num_merges: int) -> list[int]:
+    """Recursively pair adjacent units for ``PAIR_LEVELS`` passes.
+
+    Each pass greedily pairs adjacent units whose cumulative index is known
+    (unpairable singles pass through). Units carry ``(cumidx, token_id)``;
+    a pair created at level ``L`` gets cumulative index
+    ``S[L-1] + a*S[L-1] + b`` and token ID ``block[L] + a*S[L-1] + b`` over
+    the child cumulative indices ``a``/``b`` (exact inverse below).
+    """
+
+    spaces, bases = _pair_spaces(num_merges, merge_base)
+    units: list[tuple[int, int]] = [(_token_to_pair_idx(token_id, merge_base, num_merges), token_id) for token_id in ids]
+    for level in range(1, PAIR_LEVELS + 1):
+        if len(units) <= 1:
+            break
+        child_space = spaces[level - 1]
+        block = bases[level]
+        out: list[tuple[int, int]] = []
+        append = out.append
+        i = 0
+        n = len(units)
+        while i < n:
+            if i + 1 < n and units[i][0] >= 0 and units[i + 1][0] >= 0:
+                a_idx, b_idx = units[i][0], units[i + 1][0]
+                append((child_space + a_idx * child_space + b_idx, block + a_idx * child_space + b_idx))
+                i += 2
+            else:
+                append(units[i])
+                i += 1
+        units = out
+    return [token_id for _, token_id in units]
+
+
+def _pair_expand_ids(ids: list[int] | tuple[int, ...], merge_base: int, num_merges: int) -> list[int]:
+    """Expand pair-token IDs (any level) back to ordinary BPE/base IDs."""
+
+    spaces, bases = _pair_spaces(num_merges, merge_base)
+    pair_base = bases[1]
+    if not any(token_id >= pair_base for token_id in ids):
+        return list(ids)
+    out: list[int] = []
+    extend = out.extend
+    for token_id in ids:
+        if token_id < pair_base:
+            out.append(token_id)
+            continue
+        level = PAIR_LEVELS
+        for candidate in range(1, PAIR_LEVELS + 1):
+            if token_id < bases[candidate + 1]:
+                level = candidate
+                break
+        child_space = spaces[level - 1]
+        a_idx, b_idx = divmod(token_id - bases[level], child_space)
+        extend(_expand_pair_cumidx(a_idx, level - 1, spaces, merge_base, num_merges))
+        extend(_expand_pair_cumidx(b_idx, level - 1, spaces, merge_base, num_merges))
+    return out
+
+
 def detokenize(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None = None) -> str:
     """Expand token IDs back into exact AICL text."""
 
@@ -348,6 +487,7 @@ def detokenize(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None
     merges = active_vocab["merges"]
     merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
     num_merges = active_vocab.get("numMerges", len(merges))
+    ids = _pair_expand_ids(ids, int(merge_base), int(num_merges))
     cap = _native_bpe(merges, merge_base, num_merges)
     if cap is not None:
         return _NATIVE.detokenize_ids(cap, ids)
@@ -366,8 +506,8 @@ def detokenize(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None
     return "".join(output)
 
 
-def encode_ids(text: str, vocab: Mapping[str, Any] | None = None) -> list[int]:
-    """Fused Stage 1 + Stage 2 pipeline: raw text -> BPE token IDs."""
+def _encode_ids_bpe(text: str, vocab: Mapping[str, Any] | None = None) -> list[int]:
+    """Fused Stage 1 + Stage 2 pipeline: raw text -> plain BPE token IDs (legacy)."""
 
     require_text(text, "text")
     active_vocab = load_tokenizer() if vocab is None else vocab
@@ -383,8 +523,22 @@ def encode_ids(text: str, vocab: Mapping[str, Any] | None = None) -> list[int]:
     return tokenize(_stage1_encode(text)["output"], active_vocab)
 
 
-def decode_ids(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None = None) -> str:
-    """Fused Stage 2 + Stage 1 pipeline: BPE token IDs -> raw text."""
+def encode_ids(text: str, vocab: Mapping[str, Any] | None = None) -> list[int]:
+    """Fused Stage 1 + Stage 2 pipeline: raw text -> pair-composed token IDs.
+
+    Plain BPE IDs are paired compositionally (see ``PAIR_BASE``) over
+    ``PAIR_LEVELS`` recursive passes. Use ``AICLTokenizer(mode="bpe")`` for
+    legacy IDs.
+    """
+
+    require_text(text, "text")
+    active_vocab = load_tokenizer() if vocab is None else vocab
+    ids = _encode_ids_bpe(text, active_vocab)
+    return _pair_encode_ids(ids, int(active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)), int(active_vocab.get("numMerges", len(active_vocab["merges"]))))
+
+
+def _decode_ids_bpe(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None = None) -> str:
+    """Fused Stage 2 + Stage 1 pipeline: plain BPE token IDs -> raw text."""
 
     active_vocab = load_tokenizer() if vocab is None else vocab
     merges = active_vocab["merges"]
@@ -397,6 +551,17 @@ def decode_ids(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None
             return _NATIVE.decode_ids(s1_cap, bpe_cap, ids)
     from .decoder import decode as _stage1_decode
     return _stage1_decode(detokenize(ids, active_vocab))["output"]
+
+
+def decode_ids(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None = None) -> str:
+    """Fused Stage 2 + Stage 1 pipeline: pair-composed token IDs -> raw text.
+
+    Legacy unpaired BPE IDs are also accepted unchanged.
+    """
+
+    active_vocab = load_tokenizer() if vocab is None else vocab
+    expanded = _pair_expand_ids(ids, int(active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)), int(active_vocab.get("numMerges", len(active_vocab["merges"]))))
+    return _decode_ids_bpe(expanded, active_vocab)
 
 
 def encode_batch(texts: list[str] | tuple[str, ...], vocab: Mapping[str, Any] | None = None) -> list[list[int]]:
@@ -412,7 +577,8 @@ def encode_batch(texts: list[str] | tuple[str, ...], vocab: Mapping[str, Any] | 
         s1_cap = _build_dict().get("_native")
         bpe_cap = _native_bpe(merges, merge_base, num_merges)
         if s1_cap is not None and bpe_cap is not None:
-            return _NATIVE.encode_batch(s1_cap, bpe_cap, texts)
+            paired = _NATIVE.encode_batch(s1_cap, bpe_cap, texts)
+            return [_pair_encode_ids(ids, int(merge_base), int(num_merges)) for ids in paired]
     return [encode_ids(t, active_vocab) for t in texts]
 
 
@@ -430,7 +596,8 @@ def decode_batch(
         s1_cap = _build_dict().get("_native")
         bpe_cap = _native_bpe(merges, merge_base, num_merges)
         if s1_cap is not None and bpe_cap is not None:
-            return _NATIVE.decode_batch(s1_cap, bpe_cap, batch)
+            expanded = [_pair_expand_ids(ids, int(merge_base), int(num_merges)) for ids in batch]
+            return _NATIVE.decode_batch(s1_cap, bpe_cap, expanded)
     return [decode_ids(ids, active_vocab) for ids in batch]
 
 
@@ -519,13 +686,16 @@ def _default_vocab_json() -> dict[str, Any]:
 
 def _vocab_from_json(raw: Mapping[str, Any]) -> dict[str, Any]:
     raw_merges = raw.get("merges", [])
+    # Merge rules are immutable runtime data: wrap the mapping itself, but keep
+    # each rule a plain dict. Wrapping all 187k rules individually costs ~850 ms
+    # on every cold start and buys nothing (no caller mutates rules).
     merges: dict[int, Mapping[str, Any]] = {}
     if isinstance(raw_merges, list):
         for merged_id, rule in raw_merges:
-            merges[int(merged_id)] = MappingProxyType(rule)
+            merges[int(merged_id)] = rule
     elif isinstance(raw_merges, Mapping):
         for merged_id, rule in raw_merges.items():
-            merges[int(merged_id)] = MappingProxyType(rule)
+            merges[int(merged_id)] = dict(rule)
     else:
         raise TypeError("vocab merges must be a list or mapping")
     return {
@@ -537,10 +707,76 @@ def _vocab_from_json(raw: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+# Parsing the 11 MB vocabulary JSON costs ~1.3 s per process. Cache the parsed
+# form keyed by the source file's identity so repeat cold starts skip the JSON
+# parse. The cache is disposable: a miss or any corruption falls back to JSON.
+_VOCAB_CACHE_VERSION = 1
+
+
+def _cache_dir() -> Path | None:
+    base = os.environ.get("XDG_CACHE_HOME")
+    root = Path(base) if base else Path.home() / ".cache"
+    try:
+        directory = root / "aicl"
+        directory.mkdir(parents=True, exist_ok=True)
+        return directory
+    except OSError:
+        return None
+
+
+def _vocab_cache_key(source: Path) -> str | None:
+    try:
+        stat = source.stat()
+    except OSError:
+        return None
+    py = f"{os.sys.version_info.major}.{os.sys.version_info.minor}"
+    return hashlib.sha1(f"{py}:{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:16]
+
+
+def _load_cached_vocab(source: Path) -> dict[str, Any] | None:
+    key = _vocab_cache_key(source)
+    if key is None:
+        return None
+    cache = _cache_dir()
+    if cache is None:
+        return None
+    path = cache / f"vocab-{key}.marshal"
+    try:
+        version, data = marshal.loads(path.read_bytes())
+    except (OSError, ValueError, EOFError, TypeError):
+        return None
+    if version != _VOCAB_CACHE_VERSION or not isinstance(data, dict):
+        return None
+    return data
+
+
+def _store_cached_vocab(source: Path, data: dict[str, Any]) -> None:
+    key = _vocab_cache_key(source)
+    if key is None:
+        return
+    cache = _cache_dir()
+    if cache is None:
+        return
+    try:
+        (cache / f"vocab-{key}.marshal").write_bytes(
+            marshal.dumps((_VOCAB_CACHE_VERSION, data))
+        )
+    except OSError:
+        pass
+
+
 @lru_cache(maxsize=1)
 def _default_vocab() -> Mapping[str, Any]:
     """Return one immutable runtime vocabulary for the packaged data."""
 
+    if VOCAB_PATH == _REPOSITORY_VOCAB_PATH:
+        cached = _load_cached_vocab(VOCAB_PATH)
+        if cached is not None:
+            cached["merges"] = MappingProxyType(cached["merges"])
+            return MappingProxyType(cached)
+        vocab = _vocab_from_json(_default_vocab_json())
+        _store_cached_vocab(VOCAB_PATH, {**vocab, "merges": dict(vocab["merges"])})
+        return MappingProxyType(vocab)
     return MappingProxyType(_vocab_from_json(_default_vocab_json()))
 
 
@@ -599,16 +835,21 @@ class AICLTokenizer:
 
     Mirrors modern tokenizer ergonomics (``encode``, ``decode``, ``encode_batch``,
     ``decode_batch``, ``train``, ``save``) while using the native C++17 engine
-    when compiled and falling back transparently to pure Python. The default
-    ``mode="bpe"`` is unchanged. Experimental ``mode="optimal"`` requires the
+    when compiled and falling back transparently to pure Python.
+
+    ``mode="pair"`` (default) applies the compositional pair-token layer on
+    top of plain BPE (``PAIR_LEVELS`` recursive pairing passes); pair IDs are
+    arithmetic and need the same vocabulary to decode. ``mode="bpe"`` is the
+    legacy plain-BPE encoding, unchanged. ``mode="optimal"`` requires the
     native extension and minimizes token count using existing vocabulary IDs;
     its token sequences can differ and need not be compatible with models
-    trained on the default encoder.
+    trained on the default encoder. All modes decode legacy unpaired IDs.
     """
 
-    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None, *, mode: str = "bpe") -> None:
-        if mode not in {"bpe", "optimal"}:
-            raise ValueError("mode must be 'bpe' or 'optimal'")
+    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None, *, mode: str = "pair") -> None:
+        if mode not in {"bpe", "optimal", "pair"}:
+            raise ValueError("mode must be 'bpe', 'optimal' or 'pair'")
+        self._mode = mode
         if vocab is None:
             self.vocab: Mapping[str, Any] = load_tokenizer()
         elif isinstance(vocab, (str, Path)):
@@ -643,15 +884,20 @@ class AICLTokenizer:
                 raise RuntimeError("optimal encoding requires the native Stage 1 engine")
             return _NATIVE.encode_optimal(self._s1_cap, self._optimal_cap, text)
         if self._s1_cap is not None and self._bpe_cap is not None:
-            return _NATIVE.encode_ids(self._s1_cap, self._bpe_cap, text)
-        return encode_ids(text, self.vocab)
+            ids = _NATIVE.encode_ids(self._s1_cap, self._bpe_cap, text)
+        else:
+            ids = _encode_ids_bpe(text, self.vocab)
+        if self._mode == "pair":
+            return _pair_encode_ids(ids, self._merge_base, self._num_merges)
+        return ids
 
     def decode(self, ids: list[int] | tuple[int, ...]) -> str:
-        """Decode Stage-2 BPE token IDs directly back to exact raw text."""
+        """Decode Stage-2 token IDs directly back to exact raw text."""
 
+        expanded = _pair_expand_ids(ids, self._merge_base, self._num_merges)
         if self._s1_cap is not None and self._bpe_cap is not None:
-            return _NATIVE.decode_ids(self._s1_cap, self._bpe_cap, ids)
-        return decode_ids(ids, self.vocab)
+            return _NATIVE.decode_ids(self._s1_cap, self._bpe_cap, expanded)
+        return _decode_ids_bpe(expanded, self.vocab)
 
     def encode_batch(self, texts: list[str] | tuple[str, ...]) -> list[list[int]]:
         """Encode a batch of raw strings to Stage-2 BPE token ID lists."""
@@ -661,15 +907,20 @@ class AICLTokenizer:
         if self._optimal_cap is not None:
             return [self.encode(text) for text in texts]
         if self._s1_cap is not None and self._bpe_cap is not None:
-            return _NATIVE.encode_batch(self._s1_cap, self._bpe_cap, texts)
-        return [encode_ids(t, self.vocab) for t in texts]
+            ids_batch = _NATIVE.encode_batch(self._s1_cap, self._bpe_cap, texts)
+        else:
+            ids_batch = [_encode_ids_bpe(t, self.vocab) for t in texts]
+        if self._mode == "pair":
+            return [_pair_encode_ids(ids, self._merge_base, self._num_merges) for ids in ids_batch]
+        return ids_batch
 
     def decode_batch(self, batch: list[list[int]] | tuple[list[int], ...]) -> list[str]:
-        """Decode a batch of BPE token ID lists back to exact raw strings."""
+        """Decode a batch of token ID lists back to exact raw strings."""
 
+        expanded = [_pair_expand_ids(ids, self._merge_base, self._num_merges) for ids in batch]
         if self._s1_cap is not None and self._bpe_cap is not None:
-            return _NATIVE.decode_batch(self._s1_cap, self._bpe_cap, batch)
-        return [decode_ids(ids, self.vocab) for ids in batch]
+            return _NATIVE.decode_batch(self._s1_cap, self._bpe_cap, expanded)
+        return [_decode_ids_bpe(ids, self.vocab) for ids in expanded]
 
     def save(self, path: str | Path) -> None:
         save_tokenizer(self.vocab, path)

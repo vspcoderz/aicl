@@ -3,7 +3,7 @@ import random
 import unittest
 
 from aicl import encoder
-from aicl.tokenizer import AICLTokenizer, CP_BASE, _expand_table, _native_optimal, encode_ids
+from aicl.tokenizer import AICLTokenizer, CP_BASE, _encode_ids_bpe, _expand_table, _native_optimal
 
 try:
     from aicl import _native
@@ -38,7 +38,7 @@ def reference_segment(text, pieces):
 class NativeOptimalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.default = AICLTokenizer()
+        cls.default = AICLTokenizer(mode="bpe")
         cls.optimal = AICLTokenizer(cls.default.vocab, mode="optimal")
         cls.pieces = {}
         for token, piece in _expand_table(cls.default.vocab["merges"]).items():
@@ -58,7 +58,7 @@ class NativeOptimalTests(unittest.TestCase):
         texts += ["".join(rng.choices("abc ! \ue000é🚀", k=rng.randrange(60))) for _ in range(100)]
         for text in texts:
             with self.subTest(text=repr(text)):
-                self.assertEqual(self.default.encode(text), encode_ids(text, self.default.vocab))
+                self.assertEqual(self.default.encode(text), _encode_ids_bpe(text, self.default.vocab))
                 ids = self.optimal.encode(text)
                 self.assertEqual(ids, reference_segment(encoder.encode(text)["output"], self.pieces))
                 self.assertEqual(self.optimal.decode(ids), text)
