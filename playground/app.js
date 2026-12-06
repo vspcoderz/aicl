@@ -132,7 +132,8 @@ elCopyAicl.addEventListener('click', () => {
 });
 elCopyTokens.addEventListener('click', () => {
   if (!lastData) return;
-  copyText(lastData.pipeline.tokenIds.join(' '), 'token IDs');
+  const ids = lastData.pair?.tokenIds ?? lastData.pipeline.tokenIds;
+  copyText(ids.join(' '), 'token IDs (pair)');
 });
 elCopyAll.addEventListener('click', () => {
   if (!lastData) return;
@@ -146,8 +147,8 @@ elCopyAll.addEventListener('click', () => {
     `--- AICL (${d.stats.aiclChars} PUA) ---`,
     d.pipeline.aicl,
     ``,
-    `--- Token IDs (${d.stats.aiclTokens} tokens) ---`,
-    d.pipeline.tokenIds.join(' '),
+    `--- Token IDs (${d.stats.aiclTokens} pair tokens; ${d.stats.bpeTokens} BPE) ---`,
+    (d.pair?.tokenIds ?? d.pipeline.tokenIds).join(' '),
     ``,
     `--- Stats ---`,
     `Stage 1: ${d.stats.stage1x}×`,
@@ -295,10 +296,10 @@ function render(data) {
     : `<pre class="pipe-pre mono">${tokenColoredSpans(pipeline.aicl, pipeline.tokenMap)}</pre>`;
   elPipeAiclMeta.textContent = `${pipeline.aiclLen} PUA chars · ${pipeline.matches} matches · ${pipeline.literals} literals`;
 
-  // Tokens
-  const ids = pipeline.tokenIds;
+  // Tokens (pair-composed IDs by default; BPE IDs remain in data.bpe)
+  const ids = data.pair?.tokenIds ?? pipeline.tokenIds;
   elPipeTokens.textContent = ids.length ? (elToggleHex.checked ? ids.join(' ') : `${ids.slice(0, 120).join(' ')}${ids.length > 120 ? ' …' : ''}`) : '—';
-  elPipeTokensMeta.textContent = `${ids.length} tokens · vocab ${vocab.merges} merges · max ${vocab.maxTokenLength} PUA/token`;
+  elPipeTokensMeta.textContent = `${ids.length} pair tokens · ${stats.bpeTokens ?? pipeline.tokenIds.length} BPE tokens · vocab ${vocab.merges} merges · max ${vocab.maxTokenLength} PUA/BPE-token`;
   elPipeSummaryMeta.textContent = `· ${pipeline.aiclLen} PUA → ${ids.length} tokens`;
 
   // Roundtrip
@@ -313,12 +314,12 @@ function render(data) {
     ['GPT-4o', compare.gpt4o, 'gpt4o'],
     ['GPT-5', compare.gpt5, 'gpt5'],
     ['LLaMA 2', compare.llama, 'llama'],
-    ['AICL', compare.aicl, 'aicl'],
+    ['AICL pair', compare.aicl, 'aicl'],
   ];
   const best = Math.min(...rows.map(r => r[1]));
   elBars.innerHTML = rows.map(([label, val, cls]) => {
     const w = Math.max(6, Math.round(val / max * 100));
-    const star = label === 'AICL' && val === best ? ' ★' : '';
+    const star = label === 'AICL pair' && val === best ? ' ★' : '';
     return `<div class="bar-row"><div class="bar-label">${label}${star}</div><div class="bar-track"><div class="bar-fill ${cls}" style="width:${w}%"></div></div><div class="bar-value">${val}</div></div>`;
   }).join('');
 

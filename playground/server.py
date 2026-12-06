@@ -490,7 +490,6 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
         aicl_chars = len(list(code_points(aicl)))
         aicl_tokens = len(token_ids)
         stage1x = _two_decimals(raw_chars / aicl_chars) if aicl_chars else 0
-        stage2x = _two_decimals(aicl_chars / aicl_tokens) if aicl_tokens else 0
 
         # Pair-composed and optimal views over the same BPE tokenization.
         # Pieces are decoded per distinct token (cached per request) and
@@ -498,6 +497,10 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
         merge_base_value = int(_field(vocab, "mergeBase", "merge_base", default=100000))
         num_merges_value = int(_field(vocab, "numMerges", "num_merges", default=len(_field(vocab, "merges", default={}))))
         pair_ids = _pair_encode_ids(token_ids, merge_base_value, num_merges_value)
+        # Headline stats use the default pair-composed encoding; plain BPE
+        # counts remain available as stats.bpeTokens / the "bpe" block.
+        pair_tokens = len(pair_ids)
+        stage2x = _two_decimals(aicl_chars / pair_tokens) if pair_tokens else 0
         piece_cache: dict[int, str] = {}
 
         def _piece(token_id: int) -> str:
@@ -519,12 +522,12 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
             except Exception:
                 optimal_ids = None
 
-        comparison = _comparison_counts(text, aicl_tokens)
+        comparison = _comparison_counts(text, pair_tokens)
         gpt4o = comparison["gpt4o"]
-        win_vs_gpt4o = _two_decimals(gpt4o / aicl_tokens) if gpt4o and aicl_tokens else 0
+        win_vs_gpt4o = _two_decimals(gpt4o / pair_tokens) if gpt4o and pair_tokens else 0
         save_pct = (
-            _one_decimal((1 - aicl_tokens / gpt4o) * 100)
-            if gpt4o and aicl_tokens
+            _one_decimal((1 - pair_tokens / gpt4o) * 100)
+            if gpt4o and pair_tokens
             else 0
         )
 
@@ -541,7 +544,9 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
             "stats": {
                 "rawChars": raw_chars,
                 "aiclChars": aicl_chars,
-                "aiclTokens": aicl_tokens,
+                "aiclTokens": pair_tokens,
+                "bpeTokens": aicl_tokens,
+                "pairTokens": pair_tokens,
                 "stage1x": stage1x,
                 "stage2x": stage2x,
                 "winVsGpt4o": win_vs_gpt4o,
