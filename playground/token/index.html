@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AICL Token Lab — test tokenizers live</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#15151c; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#7c3aed; --accent-soft:#ede9fe; --good:#059669; --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .top{max-width:1000px;margin:0 auto;padding:22px 18px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;gap:12px;align-items:center}
+  .mark{width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:21px}
+  h1{font-size:21px;margin:0;line-height:1.15}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .top-links{display:flex;gap:8px;align-items:center}
+  .pill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+  .pill:hover{text-decoration:none;border-color:var(--accent)}
+  main{max-width:1000px;margin:0 auto;padding:14px 18px 34px;display:grid;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
+  textarea{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px 13px;
+    font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fcfcfe}
+  textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#f3f4f6}
+  .seg button{border:0;background:transparent;padding:7px 15px;border-radius:999px;font:600 13px inherit;color:var(--muted);cursor:pointer}
+  .seg button.active{background:var(--accent);color:#fff}
+  .seg button:disabled{opacity:.45;cursor:not-allowed}
+  select,button.btn{font:600 13px inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+  button.btn:hover,select:hover{border-color:var(--accent)}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .spacer{flex:1}
+  .status{font-size:12.5px;color:var(--muted)}
+  .status.err{color:#b91c1c}
+  .status.ok{color:var(--good)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font:12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fcfcfe}
+  .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .stat .v{font-size:24px;font-weight:700;margin-top:4px}
+  .stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .stat.hero{border-color:var(--accent);background:var(--accent-soft)}
+  .stat.hero .v{color:var(--accent)}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+  .bar-track{height:12px;background:#eef0f4;border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:#9ca3af;transition:width .25s ease}
+  .bar-fill.aicl{background:var(--accent)} .bar-fill.bpe{background:#67e8f9}
+  .bar-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .empty{color:var(--muted);font-size:13px}
+  .foot{color:var(--muted);font-size:12.5px;text-align:center;padding:4px 0 8px}
+  code.inline{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">◈</div>
+    <div>
+      <h1>Token Lab</h1>
+      <div class="sub">Test AICL pair / BPE / optimal against GPT tokenizers — live, local.</div>
+    </div>
+  </div>
+  <nav class="top-links">
+    <a class="pill" href="/playground/">Classic playground</a>
+    <a class="pill" href="https://github.com/vspcoderz/aicl" target="_blank" rel="noreferrer">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Text</h2>
+    <label class="status" for="input">Paste anything — prompts, code, markdown, JSON…</label>
+    <textarea id="input" spellcheck="false" autocomplete="off"
+      placeholder="Type or paste text here…"></textarea>
+    <div class="row">
+      <div class="seg" role="tablist" aria-label="Tokenizer mode">
+        <button id="modePair" class="active">Pair</button>
+        <button id="modeBpe">BPE</button>
+        <button id="modeOptimal">Optimal</button>
+      </div>
+      <select id="example" aria-label="Examples">
+        <option value="">— Examples —</option>
+        <option value="english">English</option>
+        <option value="typescript">TypeScript</option>
+        <option value="rust">Rust</option>
+        <option value="java">Java</option>
+        <option value="markdown">Markdown</option>
+        <option value="sql">SQL</option>
+        <option value="json">JSON</option>
+        <option value="prompt">System prompt</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="btn" id="clearBtn" type="button">Clear</button>
+      <button class="btn primary" id="copyBtn" type="button">Copy token IDs</button>
+    </div>
+    <div class="row"><span id="status" class="status" aria-live="polite">Waiting for input…</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Results</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">Raw chars</div><div class="v" id="stRaw">—</div><div class="s" id="stWords"></div></div>
+      <div class="stat"><div class="k">AICL chars</div><div class="v" id="stAicl">—</div><div class="s" id="stStage1"></div></div>
+      <div class="stat hero"><div class="k" id="stTokLabel">Tokens · Pair</div><div class="v" id="stTokens">—</div><div class="s" id="stRawPer"></div></div>
+      <div class="stat"><div class="k">vs GPT-4o</div><div class="v" id="stRatio">—</div><div class="s" id="stFewer"></div></div>
+    </div>
+    <div id="bars" style="margin-top:14px"></div>
+    <div class="status" id="perfLine"></div>
+  </section>
+
+  <section class="card">
+    <h2>Tokens <span class="status" id="tokMeta"></span></h2>
+    <div id="tokens" class="chips"><span class="empty">Token pieces will appear here. Click a chip to copy its ID.</span></div>
+  </section>
+
+  <div class="foot">
+    Needs the local server: <code class="inline">.venv/bin/python playground/server.py</code> · lossless round-trip checked per request
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const EXAMPLES = {
+  english: "The quick brown fox jumps over the lazy dog. Yesterday evening the deployment pipeline failed because the database migration timed out twice, and the team spent the night rolling back the release.",
+  typescript: "import { useState, useEffect } from 'react';\n\nexport interface Task { id: number; title: string; done?: boolean }\n\nasync function loadTasks(api: string): Promise<Task[]> {\n  const res = await fetch(`${api}/tasks`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json() as Promise<Task[]>;\n}\n\nexport const TaskList = () => {\n  const [tasks, setTasks] = useState<Task[]>([]);\n  useEffect(() => { loadTasks('/api').then(setTasks).catch(console.error); }, []);\n  return tasks.map((t) => <li key={t.id}>{t.title}</li>);\n};",
+  rust: "use std::collections::HashMap;\n\npub struct Cache<K, V> { map: HashMap<K, V>, hits: usize }\n\nimpl<K: Eq + std::hash::Hash, V> Cache<K, V> {\n    pub fn new() -> Self { Self { map: HashMap::new(), hits: 0 } }\n    pub fn get_mut(&mut self, key: &K) -> Option<&mut V> {\n        self.hits += 1;\n        self.map.get_mut(key)\n    }\n}\n\nfn main() -> anyhow::Result<()> {\n    let mut cache = Cache::new();\n    cache.map.insert(\"answer\".to_string(), 42);\n    println!(\"{:?}\", cache.get_mut(&\"answer\".to_string()));\n    Ok(())\n}",
+  java: "import java.util.List;\nimport java.util.Map;\nimport java.util.stream.Collectors;\n\npublic class TaskService {\n    private final Map<Long, String> titles;\n\n    public TaskService(Map<Long, String> titles) { this.titles = titles; }\n\n    public List<String> titlesOf(List<Long> ids) {\n        return ids.stream()\n            .map(id -> titles.getOrDefault(id, \"missing-\" + id))\n            .collect(Collectors.toList());\n    }\n\n    public static void main(String[] args) {\n        var service = new TaskService(Map.of(1L, \"write docs\"));\n        System.out.println(service.titlesOf(List.of(1L, 2L)));\n    }\n}",
+  markdown: "# Release notes\n\n## Highlights\n- **Pair tokens** cut token counts roughly in half again over BPE.\n- Benchmarks now cover skills, prompts, Rust, TypeScript, Java and books.\n\n> Rule of thumb: fewer tokens, same text, exact round-trip.\n\n```rust\nfn main() { println!(\"hello, tokens\"); }\n```\n\nSee the [benchmark script](../scripts/benchmark_large.py) for details.",
+  sql: "SELECT u.id, u.name, COUNT(o.id) AS orders FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE u.active = TRUE GROUP BY u.id, u.name HAVING COUNT(o.id) > 5 ORDER BY orders DESC LIMIT 20;",
+  json: "{\"status\": \"success\", \"data\": {\"users\": [{\"id\": 1, \"name\": \"Ada\", \"roles\": [\"admin\", \"owner\"]}, {\"id\": 2, \"name\": \"Grace\", \"roles\": []}], \"total\": 2}, \"took_ms\": 4}",
+  prompt: "You are a careful engineering assistant. Rules:\n1. Verify before you claim something works.\n2. Read error messages completely before fixing anything.\n3. Prefer small, correct changes over large refactors.\n4. If a request is ambiguous, state your assumption and continue.\n\nUser: Summarize the deployment incident and list follow-ups.",
+};
+
+let mode = "pair"; // pair | bpe | optimal
+let last = null;   // last /api/tokenize payload
+let timer = null;
+
+function visiblePiece(piece) {
+  if (piece === "") return "∅";
+  return piece.replace(/\n/g, "↵").replace(/\t/g, "→").replace(/ /g, "␣");
+}
+
+function selectedBlock() {
+  if (!last) return null;
+  if (mode === "bpe") return last.bpe;
+  if (mode === "optimal") return last.optimal && last.optimal.count !== null ? last.optimal : null;
+  return last.pair;
+}
+
+function render() {
+  const block = selectedBlock();
+  const stats = last ? last.stats : null;
+  const pairCount = last ? last.pair.count : null;
+  const bpeCount = last ? last.bpe.count : null;
+  const optCount = last && last.optimal ? last.optimal.count : null;
+  $("modeOptimal").disabled = optCount === null;
+
+  $("stRaw").textContent = stats ? stats.rawChars.toLocaleString() : "—";
+  $("stWords").textContent = stats ? `${stats.rawChars} chars · ${last.pipeline.matches ?? 0} dict matches` : "";
+  $("stAicl").textContent = stats ? stats.aiclChars.toLocaleString() : "—";
+  $("stStage1").textContent = stats && stats.aiclChars ? `stage1 ${stats.stage1x}×` : "";
+  $("stTokLabel").textContent = `Tokens · ${mode === "pair" ? "Pair" : mode === "bpe" ? "BPE" : "Optimal"}`;
+
+  const count = block ? block.count : null;
+  $("stTokens").textContent = count === null || count === undefined ? "—" : count.toLocaleString();
+  $("stRawPer").textContent = count && stats ? `${(stats.rawChars / count).toFixed(2)} raw chars/token` : "";
+
+  const gpt4o = last ? last.compare.gpt4o : 0;
+  if (count && gpt4o) {
+    $("stRatio").textContent = `${(gpt4o / count).toFixed(2)}×`;
+    $("stFewer").textContent = `${((1 - count / gpt4o) * 100).toFixed(1)}% fewer than GPT-4o`;
+  } else { $("stRatio").textContent = "—"; $("stFewer").textContent = ""; }
+
+  // Bars
+  const barsEl = $("bars");
+  barsEl.replaceChildren();
+  if (last) {
+    const rows = [
+      ["GPT-4o (o200k)", last.compare.o200k || gpt4o, ""],
+      ["GPT cl100k", last.compare.cl100k || 0, ""],
+      ["AICL pair", pairCount, "aicl"],
+      ["AICL BPE", bpeCount, "bpe"],
+    ];
+    if (optCount !== null && optCount !== undefined) rows.push(["AICL optimal", optCount, "aicl"]);
+    const max = Math.max(...rows.map((r) => r[1] || 0), 1);
+    for (const [label, value, cls] of rows) {
+      if (!value) continue;
+      const row = document.createElement("div"); row.className = "bar-row";
+      const name = document.createElement("div"); name.textContent = label;
+      const track = document.createElement("div"); track.className = "bar-track";
+      const fill = document.createElement("div"); fill.className = `bar-fill ${cls}`;
+      fill.style.width = `${Math.max(1.5, (value / max) * 100)}%`;
+      track.append(fill);
+      const num = document.createElement("div"); num.className = "bar-num"; num.textContent = value.toLocaleString();
+      row.append(name, track, num);
+      barsEl.append(row);
+    }
+  }
+
+  $("perfLine").textContent = last && last.timings
+    ? `encode ${last.timings.encodeMs} ms · tokenize ${last.timings.tokenizeMs} ms · total ${last.timings.totalMs} ms · round-trip ${last.pipeline.roundtripOk ? "OK" : "FAILED"}`
+    : "";
+
+  // Token chips
+  const box = $("tokens");
+  box.replaceChildren();
+  if (!block) {
+    const span = document.createElement("span"); span.className = "empty";
+    span.textContent = mode === "optimal" ? "Optimal mode needs the native extension, which this server lacks." : "Token pieces will appear here.";
+    box.append(span);
+    $("tokMeta").textContent = "";
+    return;
+  }
+  const pieces = block.pieces || [];
+  const ids = block.tokenIds || [];
+  $("tokMeta").textContent = pieces.length
+    ? `— showing ${pieces.length} of ${block.count}${block.piecesTruncated ? " (truncated)" : ""}`
+    : `— ${block.count} ids (pieces unavailable in this mode)`;
+  const list = pieces.length ? pieces : ids.map((id) => `#${id}`);
+  list.forEach((piece, i) => {
+    const chip = document.createElement("button");
+    chip.type = "button"; chip.className = "chip";
+    chip.textContent = visiblePiece(String(piece));
+    chip.title = `token ${ids[i] ?? ""}`;
+    chip.addEventListener("click", () => copyText(String(ids[i] ?? ""), `Copied token ID ${ids[i]}`));
+    box.append(chip);
+  });
+}
+
+async function copyText(text, msg) {
+  try { await navigator.clipboard.writeText(text); setStatus(msg, "ok"); }
+  catch { setStatus("Clipboard unavailable in this browser context.", "err"); }
+}
+
+function setStatus(msg, cls) {
+  const el = $("status");
+  el.textContent = msg;
+  el.className = `status ${cls || ""}`;
+}
+
+async function run() {
+  const text = $("input").value;
+  if (!text) { last = null; setStatus("Waiting for input…"); render(); return; }
+  setStatus("Tokenizing…");
+  try {
+    const res = await fetch("/api/tokenize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) throw new Error(`server ${res.status}`);
+    last = await res.json();
+    if (mode === "optimal" && (!last.optimal || last.optimal.count === null)) {
+      mode = "pair"; syncModeButtons();
+    }
+    setStatus(`Done — ${last.timings.totalMs} ms · round-trip ${last.pipeline.roundtripOk ? "OK" : "FAILED"}`,
+      last.pipeline.roundtripOk ? "ok" : "err");
+  } catch (err) {
+    last = null;
+    setStatus(`Could not reach the local server (${err.message}). Start it with: .venv/bin/python playground/server.py`, "err");
+  }
+  render();
+}
+
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(run, 250);
+}
+
+function syncModeButtons() {
+  $("modePair").classList.toggle("active", mode === "pair");
+  $("modeBpe").classList.toggle("active", mode === "bpe");
+  $("modeOptimal").classList.toggle("active", mode === "optimal");
+}
+
+for (const [id, value] of [["modePair", "pair"], ["modeBpe", "bpe"], ["modeOptimal", "optimal"]]) {
+  $(id).addEventListener("click", () => { mode = value; syncModeButtons(); render(); });
+}
+$("input").addEventListener("input", schedule);
+$("clearBtn").addEventListener("click", () => { $("input").value = ""; last = null; setStatus("Waiting for input…"); render(); $("input").focus(); });
+$("copyBtn").addEventListener("click", () => {
+  const block = selectedBlock();
+  if (!block || !block.tokenIds) { setStatus("Nothing to copy yet — tokenize some text first.", "err"); return; }
+  copyText(block.tokenIds.join(" "), `Copied ${block.count} token IDs (${mode})`);
+});
+$("example").addEventListener("change", (e) => {
+  const ex = EXAMPLES[e.target.value];
+  if (ex) { $("input").value = ex; run(); }
+  e.target.value = "";
+});
+
+// Deep-link: ?text=... prefill
+const q = new URLSearchParams(location.search).get("text");
+if (q) { $("input").value = q; run(); }
+render();
+</script>
+</body>
+</html>
