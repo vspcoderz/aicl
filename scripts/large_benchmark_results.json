@@ -1,0 +1,139 @@
+{
+  "seed": 42,
+  "chunk_chars": 2000,
+  "max_per_category": 400,
+  "categories": {
+    "skills": {
+      "examples": 400,
+      "raw_chars": 682124,
+      "tokens": {
+        "gpt_o200k": 161086,
+        "gpt_cl100k": 162143,
+        "aicl_pair": 9041,
+        "aicl_bpe": 141902
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 75.44784868930428
+    },
+    "prompts": {
+      "examples": 104,
+      "raw_chars": 177490,
+      "tokens": {
+        "gpt_o200k": 44966,
+        "gpt_cl100k": 45169,
+        "aicl_pair": 2473,
+        "aicl_bpe": 38893
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 71.77112818439143
+    },
+    "books": {
+      "examples": 400,
+      "raw_chars": 787422,
+      "tokens": {
+        "gpt_o200k": 194482,
+        "gpt_cl100k": 198087,
+        "aicl_pair": 9676,
+        "aicl_bpe": 151685
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 81.3788755684167
+    },
+    "code": {
+      "examples": 400,
+      "raw_chars": 752379,
+      "tokens": {
+        "gpt_o200k": 189421,
+        "gpt_cl100k": 188546,
+        "aicl_pair": 8984,
+        "aicl_bpe": 140658
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 83.74654942119324
+    },
+    "docs": {
+      "examples": 400,
+      "raw_chars": 719931,
+      "tokens": {
+        "gpt_o200k": 185553,
+        "gpt_cl100k": 185650,
+        "aicl_pair": 10345,
+        "aicl_bpe": 162519
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 69.59217013049782
+    },
+    "typescript": {
+      "examples": 400,
+      "raw_chars": 610396,
+      "tokens": {
+        "gpt_o200k": 149949,
+        "gpt_cl100k": 153996,
+        "aicl_pair": 9436,
+        "aicl_bpe": 147990
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 64.68800339126749
+    },
+    "rust": {
+      "examples": 400,
+      "raw_chars": 679670,
+      "tokens": {
+        "gpt_o200k": 174950,
+        "gpt_cl100k": 174655,
+        "aicl_pair": 10616,
+        "aicl_bpe": 166984
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 64.0231725697061
+    },
+    "java": {
+      "examples": 101,
+      "raw_chars": 163733,
+      "tokens": {
+        "gpt_o200k": 37060,
+        "gpt_cl100k": 36529,
+        "aicl_pair": 2342,
+        "aicl_bpe": 36748
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 69.91161400512382
+    },
+    "markdown": {
+      "examples": 400,
+      "raw_chars": 650386,
+      "tokens": {
+        "gpt_o200k": 163086,
+        "gpt_cl100k": 163304,
+        "aicl_pair": 8982,
+        "aicl_bpe": 140611
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 72.40993097305723
+    },
+    "random": {
+      "examples": 400,
+      "raw_chars": 722365,
+      "tokens": {
+        "gpt_o200k": 179897,
+        "gpt_cl100k": 181239,
+        "aicl_pair": 9380,
+        "aicl_bpe": 147219
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 77.01119402985074
+    },
+    "TOTAL": {
+      "examples": 3405,
+      "raw_chars": 5945896,
+      "tokens": {
+        "gpt_o200k": 1480450,
+        "gpt_cl100k": 1489318,
+        "aicl_pair": 81275,
+        "aicl_bpe": 1275209
+      },
+      "roundtrip_failures": 0,
+      "raw_per_aicl_pair_token": 73.15774838511227
+    }
+  }
+}
