@@ -4,82 +4,98 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>AICL Token Lab — test tokenizers live</title>
+<meta name="description" content="Test AICL pair, BPE and optimal tokenizers against GPT o200k/cl100k with live counts, bars and token inspection."/>
 <style>
   :root{
-    --bg:#f6f7fb; --card:#fff; --ink:#15151c; --muted:#6b7280; --line:#e5e7eb;
-    --accent:#7c3aed; --accent-soft:#ede9fe; --good:#059669; --radius:14px;
-    --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+    --bg:#0a0c10; --panel:#12151c; --panel2:#171b24; --inset:#0d1016;
+    --line:#232936; --line2:#2e3648; --ink:#e8ebf2; --muted:#8b93a7;
+    --accent:#8b5cf6; --accent2:#2dd4bf; --good:#34d399; --bad:#fb7185;
+    --radius:16px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;}
-  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
-  .top{max-width:1000px;margin:0 auto;padding:22px 18px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  body{margin:0;color:var(--ink);background:
+    radial-gradient(900px 420px at 15% -80px, rgba(139,92,246,.13), transparent 60%),
+    radial-gradient(800px 380px at 88% -60px, rgba(45,212,191,.07), transparent 55%),var(--bg);
+    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#c4b5fd;text-decoration:none} a:hover{text-decoration:underline}
+  ::selection{background:rgba(139,92,246,.45)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#262c3a;border-radius:999px;border:2px solid var(--bg)}
+  .top{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);background:rgba(10,12,16,.78);border-bottom:1px solid var(--line)}
+  .top-in{max-width:1000px;margin:0 auto;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
   .brand{display:flex;gap:12px;align-items:center}
-  .mark{width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:21px}
-  h1{font-size:21px;margin:0;line-height:1.15}
-  .sub{color:var(--muted);font-size:13px;margin-top:3px}
-  .top-links{display:flex;gap:8px;align-items:center}
-  .pill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+  .mark{width:36px;height:36px;flex:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),#6d28d9);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:800;box-shadow:0 4px 14px rgba(139,92,246,.35)}
+  h1{font-size:19px;margin:0;line-height:1.15;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .top-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
   .pill:hover{text-decoration:none;border-color:var(--accent)}
-  main{max-width:1000px;margin:0 auto;padding:14px 18px 34px;display:grid;gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
-  textarea{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px 13px;
-    font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:#fcfcfe}
-  textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
-  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#f3f4f6}
-  .seg button{border:0;background:transparent;padding:7px 15px;border-radius:999px;font:600 13px inherit;color:var(--muted);cursor:pointer}
+  .pill.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{max-width:1000px;margin:0 auto;padding:18px 18px 34px;display:grid;gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 11px;font-weight:700}
+  textarea{width:100%;min-height:190px;resize:vertical;border:1px solid var(--line2);border-radius:12px;padding:13px 14px;
+    font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--inset)}
+  textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+  textarea::placeholder{color:#5d6579}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:11px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--inset)}
+  .seg button{border:0;background:transparent;padding:7px 16px;border-radius:999px;font:600 13px inherit;color:var(--muted);cursor:pointer}
   .seg button.active{background:var(--accent);color:#fff}
   .seg button:disabled{opacity:.45;cursor:not-allowed}
-  select,button.btn{font:600 13px inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+  select,button.btn{font:600 13px inherit;border:1px solid var(--line);background:var(--inset);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s}
   button.btn:hover,select:hover{border-color:var(--accent)}
   button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.btn.primary:hover{background:#7c4dff}
   .spacer{flex:1}
   .status{font-size:12.5px;color:var(--muted)}
-  .status.err{color:#b91c1c}
+  .status.err{color:var(--bad)}
   .status.ok{color:var(--good)}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font:12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .chip{border:1px solid var(--line);background:var(--inset);color:var(--ink);border-radius:8px;padding:5px 9px;font:12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip:hover{border-color:var(--accent);background:rgba(139,92,246,.16)}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fcfcfe}
-  .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-  .stat .v{font-size:24px;font-weight:700;margin-top:4px}
+  .stat{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:var(--inset)}
+  .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  .stat .v{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
   .stat .s{font-size:12px;color:var(--muted);margin-top:2px}
-  .stat.hero{border-color:var(--accent);background:var(--accent-soft)}
-  .stat.hero .v{color:var(--accent)}
-  .bar-row{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
-  .bar-track{height:12px;background:#eef0f4;border-radius:999px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:999px;background:#9ca3af;transition:width .25s ease}
-  .bar-fill.aicl{background:var(--accent)} .bar-fill.bpe{background:#67e8f9}
+  .stat.hero{border-color:rgba(139,92,246,.55);background:linear-gradient(160deg,rgba(139,92,246,.18),var(--inset) 65%)}
+  .stat.hero .v{color:#c4b5fd}
+  .bar-row{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+  .bar-track{height:11px;background:var(--inset);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:#6d7280;transition:width .25s ease}
+  .bar-fill.aicl{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .bar-fill.bpe{background:#67e8f9}
   .bar-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .empty{color:var(--muted);font-size:13px}
-  .foot{color:var(--muted);font-size:12.5px;text-align:center;padding:4px 0 8px}
-  code.inline{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-size:12px}
+  .foot{color:var(--muted);font-size:12.5px;text-align:center;padding:4px 0 8px;line-height:1.7}
+  code.inline{background:var(--inset);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:#c9d4e8}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <div class="mark" aria-hidden="true">◈</div>
-    <div>
-      <h1>Token Lab</h1>
-      <div class="sub">Test AICL pair / BPE / optimal against GPT tokenizers — live, local.</div>
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">◈</div>
+      <div>
+        <h1>Token Lab</h1>
+        <div class="sub">Test AICL pair / BPE / optimal against GPT — live, local, lossless.</div>
+      </div>
     </div>
+    <nav class="top-links">
+      <a class="pill" href="/playground/">Classic playground</a>
+      <a class="pill" href="https://github.com/vspcoderz/aicl" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
   </div>
-  <nav class="top-links">
-    <a class="pill" href="/playground/">Classic playground</a>
-    <a class="pill" href="https://github.com/vspcoderz/aicl" target="_blank" rel="noreferrer">GitHub</a>
-  </nav>
 </header>
 
 <main>
   <section class="card">
     <h2>Text</h2>
-    <label class="status" for="input">Paste anything — prompts, code, markdown, JSON…</label>
+    <label class="status" for="input">Paste anything — prompts, code, markdown, JSON, Rust, Java…</label>
     <textarea id="input" spellcheck="false" autocomplete="off"
       placeholder="Type or paste text here…"></textarea>
     <div class="row">
@@ -124,7 +140,8 @@
   </section>
 
   <div class="foot">
-    Needs the local server: <code class="inline">.venv/bin/python playground/server.py</code> · lossless round-trip checked per request
+    Needs the local server: <code class="inline">.venv/bin/python playground/server.py</code><br/>
+    Lossless round-trip is checked on every request.
   </div>
 </main>
 

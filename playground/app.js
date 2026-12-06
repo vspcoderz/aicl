@@ -203,10 +203,10 @@ async function run() {
 
 // --- Token coloring: 20 distinct colors for token visualization ---
 const TOKEN_COLORS = [
-  '#3b82f6', '#f97316', '#10b981', '#a855f7', '#ef4444',
-  '#06b6d4', '#eab308', '#ec4899', '#14b8a6', '#8b5cf6',
-  '#f59e0b', '#22c55e', '#6366f1', '#e11d48', '#0ea5e9',
-  '#d946ef', '#84cc16', '#f43f5e', '#8b5cf6', '#0891b2',
+  '#a78bfa', '#2dd4bf', '#93c5fd', '#fbbf24', '#f472b6',
+  '#34d399', '#a5b4fc', '#fca5a5', '#67e8f9', '#fcd34d',
+  '#c4b5fd', '#6ee7b7', '#7dd3fc', '#f9a8d4', '#fdba74',
+  '#8b5cf6',
 ];
 
 function tokenBg(tokIdx) {
