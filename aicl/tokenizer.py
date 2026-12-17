@@ -7,6 +7,7 @@ import heapq
 import json
 import marshal
 import os
+import sys
 from collections.abc import Mapping
 from functools import lru_cache
 from importlib import resources
@@ -47,28 +48,58 @@ PAIR_BASE: int = 20_000_000
 PAIR_LEVELS: int = 4
 _PAIR_CP_RANGE: int = 0x110000
 
-# A vocabulary's merge map is immutable at runtime.  The identity-keyed cache
-# retains the map object as well as its id, so Python cannot recycle an id for
-# a different mapping while an entry is alive.
-_PAIR_INDEX_CACHE: list[tuple[object, dict[tuple[int, int], tuple[int, int, int, int]]]] = []
-_EXPAND_CACHE: list[tuple[object, dict[int, str]]] = []
-_NATIVE_BPE_CACHE: list[tuple[object, int, int, object]] = []
-_NATIVE_OPTIMAL_CACHE: list[tuple[object, object]] = []
+# A vocabulary's merge map is immutable at runtime, so compiled indexes are
+# cached by object identity.  Mappings are unhashable (dict, MappingProxyType)
+# and not weak-referenceable in CPython, so entries are keyed by ``id(merges)``
+# while holding the mapping itself strongly: a cached id can therefore never be
+# recycled onto a different mapping.  Each cache keeps only its two most
+# recently used vocabularies, so loading many vocabularies cannot grow memory
+# without bound (previously every distinct mapping leaked its compiled index).
+class _IdentityCache:
+    """Bounded LRU cache keyed by the identity of an unhashable object."""
+
+    __slots__ = ("_entries", "_maxsize")
+
+    def __init__(self, maxsize: int = 2) -> None:
+        self._entries: dict[int, tuple[object, Any]] = {}
+        self._maxsize = maxsize
+
+    def get(self, key: object) -> Any:
+        object_id = id(key)
+        entry = self._entries.get(object_id)
+        if entry is None or entry[0] is not key:
+            return None
+        self._entries.pop(object_id)
+        self._entries[object_id] = entry
+        return entry[1]
+
+    def put(self, key: object, value: Any) -> None:
+        object_id = id(key)
+        self._entries.pop(object_id, None)
+        self._entries[object_id] = (key, value)
+        while len(self._entries) > self._maxsize:
+            self._entries.pop(next(iter(self._entries)))
+
+
+_PAIR_INDEX_CACHE = _IdentityCache()
+_EXPAND_CACHE = _IdentityCache()
+_NATIVE_BPE_CACHE = _IdentityCache()
+_NATIVE_OPTIMAL_CACHE = _IdentityCache()
 
 
 def _native_optimal(merges: Mapping[int, Mapping[str, Any]]) -> object:
     """Compile the opt-in shortest-path index from existing merge expansions."""
     if _NATIVE is None or not hasattr(_NATIVE, "build_optimal"):
         raise RuntimeError("optimal encoding requires the native extension")
-    for cached_merges, cap in _NATIVE_OPTIMAL_CACHE:
-        if cached_merges is merges:
-            return cap
+    cap = _NATIVE_OPTIMAL_CACHE.get(merges)
+    if cap is not None:
+        return cap
     pieces: dict[str, int] = {}
     for token, piece in _expand_table(merges).items():
         if piece:
             pieces[piece] = min(token, pieces.get(piece, token))
     cap = _NATIVE.build_optimal(pieces)
-    _NATIVE_OPTIMAL_CACHE.append((merges, cap))
+    _NATIVE_OPTIMAL_CACHE.put(merges, cap)
     return cap
 
 
@@ -82,22 +113,24 @@ def _native_bpe(
     if _NATIVE is None:
         return None
     nm = len(merges) if num_merges is None else num_merges
-    for cached_merges, cached_base, cached_nm, cap in _NATIVE_BPE_CACHE:
-        if cached_merges is merges and cached_base == merge_base and cached_nm == nm:
+    cached = _NATIVE_BPE_CACHE.get(merges)
+    if cached is not None:
+        cached_base, cached_nm, cap = cached
+        if cached_base == merge_base and cached_nm == nm:
             return cap
     cap = _NATIVE.build_bpe(merges, merge_base, nm)
-    _NATIVE_BPE_CACHE.append((merges, merge_base, nm, cap))
+    _NATIVE_BPE_CACHE.put(merges, (merge_base, nm, cap))
     return cap
 
 
 def _expand_table(merges: Mapping[int, Mapping[str, Any]]) -> dict[int, str]:
     """Build a flat token_id -> expanded AICL string map once per merges object."""
 
-    cached = next((entry for entry in _EXPAND_CACHE if entry[0] is merges), None)
-    if cached is not None:
-        return cached[1]
+    expanded = _EXPAND_CACHE.get(merges)
+    if expanded is not None:
+        return expanded
 
-    expanded: dict[int, str] = {}
+    expanded = {}
 
     def resolve(token_id: int) -> str:
         cached_str = expanded.get(token_id)
@@ -114,7 +147,7 @@ def _expand_table(merges: Mapping[int, Mapping[str, Any]]) -> dict[int, str]:
 
     for token_id in merges:
         resolve(token_id)
-    _EXPAND_CACHE.append((merges, expanded))
+    _EXPAND_CACHE.put(merges, expanded)
     return expanded
 
 
@@ -153,9 +186,9 @@ def _rule_value(rule: Mapping[str, Any], key: str) -> int:
 def _pair_index(merges: Mapping[int, Mapping[str, Any]]) -> dict[tuple[int, int], tuple[int, int, int, int]]:
     """Compile a pair lookup once for each runtime vocabulary object."""
 
-    cached = next((entry for entry in _PAIR_INDEX_CACHE if entry[0] is merges), None)
+    cached = _PAIR_INDEX_CACHE.get(merges)
     if cached is not None:
-        return cached[1]
+        return cached
 
     pair_index: dict[tuple[int, int], tuple[int, int, int, int]] = {}
     for merged_id, rule in merges.items():
@@ -165,7 +198,7 @@ def _pair_index(merges: Mapping[int, Mapping[str, Any]]) -> dict[tuple[int, int]
         existing = pair_index.get((a, b))
         if existing is None or rank < existing[0]:
             pair_index[(a, b)] = (rank, merged_id, a, b)
-    _PAIR_INDEX_CACHE.append((merges, pair_index))
+    _PAIR_INDEX_CACHE.put(merges, pair_index)
     return pair_index
 
 
@@ -422,6 +455,33 @@ def _pair_idx_to_token(idx: int, merge_base: int, num_merges: int) -> int:
     return CP_BASE + (idx - num_merges)
 
 
+def _pair_validate_ids(ids: object, merge_base: int, num_merges: int, *, allow_pairs: bool = False) -> None:
+    """Raise ``ValueError`` unless every ID is a valid token for this vocab.
+
+    Plain tokens are merge-range IDs ``[merge_base, merge_base + num_merges)``
+    and base code-point IDs ``[CP_BASE, CP_BASE + 0x110000)``.  With
+    *allow_pairs* (decoding paths), pair-token IDs inside
+    ``[pair_base, pair_end)`` are accepted as well.  Anything else is
+    rejected rather than silently dropped or aliased onto a code point.
+    """
+
+    merge_end = merge_base + num_merges
+    cp_end = CP_BASE + _PAIR_CP_RANGE
+    pair_base = pair_end = 0
+    if allow_pairs:
+        spaces, bases = _pair_spaces(num_merges, merge_base)
+        pair_base = bases[1]
+        pair_end = bases[PAIR_LEVELS + 1]
+    for token_id in ids:
+        if merge_base <= token_id < merge_end:
+            continue
+        if CP_BASE <= token_id < cp_end:
+            continue
+        if pair_base <= token_id < pair_end:
+            continue
+        raise ValueError(f"invalid token id: {token_id}")
+
+
 def _pair_encode_ids(ids: list[int], merge_base: int, num_merges: int) -> list[int]:
     """Recursively pair adjacent units for ``PAIR_LEVELS`` passes.
 
@@ -432,6 +492,7 @@ def _pair_encode_ids(ids: list[int], merge_base: int, num_merges: int) -> list[i
     the child cumulative indices ``a``/``b`` (exact inverse below).
     """
 
+    _pair_validate_ids(ids, merge_base, num_merges)
     spaces, bases = _pair_spaces(num_merges, merge_base)
     units: list[tuple[int, int]] = [(_token_to_pair_idx(token_id, merge_base, num_merges), token_id) for token_id in ids]
     for level in range(1, PAIR_LEVELS + 1):
@@ -456,8 +517,14 @@ def _pair_encode_ids(ids: list[int], merge_base: int, num_merges: int) -> list[i
 
 
 def _pair_expand_ids(ids: list[int] | tuple[int, ...], merge_base: int, num_merges: int) -> list[int]:
-    """Expand pair-token IDs (any level) back to ordinary BPE/base IDs."""
+    """Expand pair-token IDs (any level) back to ordinary BPE/base IDs.
 
+    Raises ``ValueError`` for any ID that is neither a valid plain token
+    (merge range or code-point range) nor a pair ID inside one of the
+    level blocks ``[bases[1], bases[PAIR_LEVELS + 1])``.
+    """
+
+    _pair_validate_ids(ids, merge_base, num_merges, allow_pairs=True)
     spaces, bases = _pair_spaces(num_merges, merge_base)
     pair_base = bases[1]
     if not any(token_id >= pair_base for token_id in ids):
@@ -468,7 +535,7 @@ def _pair_expand_ids(ids: list[int] | tuple[int, ...], merge_base: int, num_merg
         if token_id < pair_base:
             out.append(token_id)
             continue
-        level = PAIR_LEVELS
+        level = PAIR_LEVELS  # validation guaranteed token_id < pair_end
         for candidate in range(1, PAIR_LEVELS + 1):
             if token_id < bases[candidate + 1]:
                 level = candidate
@@ -481,12 +548,17 @@ def _pair_expand_ids(ids: list[int] | tuple[int, ...], merge_base: int, num_merg
 
 
 def detokenize(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None = None) -> str:
-    """Expand token IDs back into exact AICL text."""
+    """Expand token IDs back into exact AICL text.
+
+    Raises ``ValueError`` for any ID outside the vocabulary's token ranges
+    instead of silently skipping it.
+    """
 
     active_vocab = load_tokenizer() if vocab is None else vocab
     merges = active_vocab["merges"]
     merge_base = active_vocab.get("mergeBase", DEFAULT_MERGE_BASE)
     num_merges = active_vocab.get("numMerges", len(merges))
+    # _pair_expand_ids validates every ID (plain range or pair block).
     ids = _pair_expand_ids(ids, int(merge_base), int(num_merges))
     cap = _native_bpe(merges, merge_base, num_merges)
     if cap is not None:
@@ -498,11 +570,14 @@ def detokenize(ids: list[int] | tuple[int, ...], vocab: Mapping[str, Any] | None
     for token_id in ids:
         if merge_base <= token_id < merge_end:
             piece = expanded.get(token_id)
-            if piece is not None:
-                append(piece)
-                continue
+            if piece is None:
+                raise ValueError(f"merge rule missing for token id: {token_id}")
+            append(piece)
+            continue
         if token_id >= CP_BASE:
             append(id_to_cp(token_id))
+        else:
+            raise ValueError(f"invalid token id: {token_id}")
     return "".join(output)
 
 
@@ -608,11 +683,75 @@ def _option(options: Mapping[str, Any], camel: str, snake: str, default: Any) ->
     return default if value is None else value
 
 
+class _TrainNode:
+    """Linked-list node for one token of one training sequence."""
+
+    __slots__ = ("token", "prev", "next", "serial", "dead")
+
+    def __init__(self, token: int, serial: int) -> None:
+        self.token = token
+        self.prev: _TrainNode | None = None
+        self.next: _TrainNode | None = None
+        self.serial = serial
+        self.dead = False
+
+
+def _train_pair_add(
+    pair: tuple[int, int],
+    node: _TrainNode,
+    token_lengths: Mapping[int, int],
+    max_token_length: int,
+    pair_counts: dict[tuple[int, int], int],
+    pair_occ: dict[tuple[int, int], set[_TrainNode]],
+    heap: list[tuple[int, str, int, int]],
+) -> None:
+    """Count one new adjacency and index its left node, if length-legal."""
+
+    if token_lengths.get(pair[0], 1) + token_lengths.get(pair[1], 1) > max_token_length:
+        return
+    count = pair_counts.get(pair, 0) + 1
+    pair_counts[pair] = count
+    occurrences = pair_occ.get(pair)
+    if occurrences is None:
+        pair_occ[pair] = {node}
+    else:
+        occurrences.add(node)
+    heapq.heappush(heap, (-count, f"{pair[0]}:{pair[1]}", pair[0], pair[1]))
+
+
+def _train_pair_drop(
+    pair: tuple[int, int],
+    node: _TrainNode,
+    pair_counts: dict[tuple[int, int], int],
+    pair_occ: dict[tuple[int, int], set[_TrainNode]],
+) -> None:
+    """Remove one adjacency's count and index entry."""
+
+    count = pair_counts.get(pair, 0)
+    if count <= 1:
+        pair_counts.pop(pair, None)
+    else:
+        pair_counts[pair] = count - 1
+    occurrences = pair_occ.get(pair)
+    if occurrences is not None:
+        occurrences.discard(node)
+        if not occurrences:
+            del pair_occ[pair]
+
+
 def train_tokenizer(
     aicl_corpus: list[str] | tuple[str, ...],
     opts: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Train deterministic BPE merges over already-encoded AICL strings."""
+    """Train deterministic BPE merges over already-encoded AICL strings.
+
+    Selects the most frequent adjacent pair per pass (ties broken by the
+    smallest ``f"{left}:{right}"`` string, exactly like the historical
+    repeated-scan trainer) and applies it left-to-right across all
+    sequences.  Pair counts and occurrence indexes are maintained
+    incrementally, so cost is proportional to actual adjacency changes
+    instead of a full corpus recount per merge.
+    """
 
     options = opts or {}
     num_merges = int(_option(options, "numMerges", "num_merges", 4096))
@@ -620,52 +759,74 @@ def train_tokenizer(
     max_token_length = int(_option(options, "maxTokenLength", "max_token_length", 5))
     min_frequency = int(_option(options, "minFrequency", "min_frequency", 2))
 
-    sequences = [[cp_to_id(ch) for ch in code_points(text)] for text in aicl_corpus]
-    merges: dict[int, dict[str, int]] = {}
     token_lengths: dict[int, int] = {}
+    pair_counts: dict[tuple[int, int], int] = {}
+    pair_occ: dict[tuple[int, int], set[_TrainNode]] = {}
+    heap: list[tuple[int, str, int, int]] = []  # (-count, "l:r", l, r)
+
+    serial = 0
+    for text in aicl_corpus:
+        prev_node: _TrainNode | None = None
+        for ch in code_points(text):
+            node = _TrainNode(cp_to_id(ch), serial)
+            serial += 1
+            if prev_node is not None:
+                prev_node.next = node
+                node.prev = prev_node
+                _train_pair_add((prev_node.token, node.token), prev_node, token_lengths, max_token_length, pair_counts, pair_occ, heap)
+            prev_node = node
+
+    merges: dict[int, dict[str, int]] = {}
     rank = 0
 
     for _ in range(num_merges):
-        pair_counts: dict[str, int] = {}
-        for sequence in sequences:
-            for index in range(len(sequence) - 1):
-                left = sequence[index]
-                right = sequence[index + 1]
-                if token_lengths.get(left, 1) + token_lengths.get(right, 1) > max_token_length:
-                    continue
-                key = f"{left}:{right}"
-                pair_counts[key] = pair_counts.get(key, 0) + 1
-
-        best_key: str | None = None
+        left = right = -1
         best_count = 0
-        for key, count in pair_counts.items():
-            if count < min_frequency:
+        while heap:
+            negative_count, _key, heap_left, heap_right = heapq.heappop(heap)
+            current = pair_counts.get((heap_left, heap_right), 0)
+            if current != -negative_count or current < min_frequency:
                 continue
-            if count > best_count or (count == best_count and (best_key is None or key < best_key)):
-                best_key = key
-                best_count = count
-        if best_key is None or best_count < min_frequency:
+            left, right, best_count = heap_left, heap_right, current
+            break
+        if left < 0 or best_count < min_frequency:
             break
 
-        separator = best_key.index(":")
-        left = int(best_key[:separator])
-        right = int(best_key[separator + 1 :])
+        pair = (left, right)
+        # pop() is safe: once a pair is merged everywhere it can never
+        # re-form (new adjacencies always involve the newly created token).
+        occurrences = pair_occ.pop(pair, set())
+        pair_counts.pop(pair, None)
         merged_id = merge_base + rank
         merges[merged_id] = {"a": left, "b": right, "rank": rank}
+        # Length must be known before new adjacencies are counted: the
+        # maxTokenLength filter reads it for the freshly merged token.
         token_lengths[merged_id] = token_lengths.get(left, 1) + token_lengths.get(right, 1)
-        rank += 1
+        for node in sorted(occurrences, key=lambda n: n.serial):
+            if node.dead:
+                continue
+            right_node = node.next
+            if right_node is None or right_node.dead:
+                continue
+            if node.token != left or right_node.token != right:
+                continue
+            prev_node = node.prev
+            after = right_node.next
+            if prev_node is not None:
+                _train_pair_drop((prev_node.token, node.token), prev_node, pair_counts, pair_occ)
+            if after is not None:
+                _train_pair_drop((right_node.token, after.token), right_node, pair_counts, pair_occ)
+            right_node.dead = True
+            node.next = after
+            if after is not None:
+                after.prev = node
+            node.token = merged_id
+            if prev_node is not None:
+                _train_pair_add((prev_node.token, merged_id), prev_node, token_lengths, max_token_length, pair_counts, pair_occ, heap)
+            if after is not None:
+                _train_pair_add((merged_id, after.token), node, token_lengths, max_token_length, pair_counts, pair_occ, heap)
 
-        for sequence_index, sequence in enumerate(sequences):
-            next_sequence: list[int] = []
-            index = 0
-            while index < len(sequence):
-                if index < len(sequence) - 1 and sequence[index] == left and sequence[index + 1] == right:
-                    next_sequence.append(merged_id)
-                    index += 2
-                else:
-                    next_sequence.append(sequence[index])
-                    index += 1
-            sequences[sequence_index] = next_sequence
+        rank += 1
 
     return {
         "merges": merges,
@@ -729,7 +890,7 @@ def _vocab_cache_key(source: Path) -> str | None:
         stat = source.stat()
     except OSError:
         return None
-    py = f"{os.sys.version_info.major}.{os.sys.version_info.minor}"
+    py = f"{sys.version_info.major}.{sys.version_info.minor}"
     return hashlib.sha1(f"{py}:{stat.st_size}:{stat.st_mtime_ns}".encode()).hexdigest()[:16]
 
 
@@ -789,7 +950,7 @@ def load_tokenizer(path: str | Path | None = None) -> Mapping[str, Any]:
         return _default_vocab()
     selected = Path(path)
     if not selected.exists():
-        return empty_vocab()
+        raise FileNotFoundError(f"vocabulary file not found: {selected}")
     raw = json.loads(selected.read_text(encoding="utf-8"))
     return MappingProxyType(_vocab_from_json(raw))
 
@@ -859,6 +1020,7 @@ class AICLTokenizer:
         self._merges = self.vocab["merges"]
         self._merge_base = int(self.vocab.get("mergeBase", DEFAULT_MERGE_BASE))
         self._num_merges = int(self.vocab.get("numMerges", len(self._merges)))
+        self._native = _NATIVE
         self._optimal_cap = _native_optimal(self._merges) if mode == "optimal" else None
         self._s1_cap = _build_dict().get("_native") if _NATIVE is not None else None
         self._bpe_cap = (
@@ -869,7 +1031,13 @@ class AICLTokenizer:
 
     @property
     def vocab_size(self) -> int:
-        return self._num_merges
+        """Upper bound of single-token IDs: merge range plus all code points.
+
+        Compositional pair tokens (``mode="pair"``) live above this range and
+        grow quadratically per level; they are not counted here.
+        """
+
+        return self._merge_base + self._num_merges + _PAIR_CP_RANGE
 
     @property
     def uses_native(self) -> bool:
@@ -882,9 +1050,9 @@ class AICLTokenizer:
         if self._optimal_cap is not None:
             if self._s1_cap is None:
                 raise RuntimeError("optimal encoding requires the native Stage 1 engine")
-            return _NATIVE.encode_optimal(self._s1_cap, self._optimal_cap, text)
+            return self._native.encode_optimal(self._s1_cap, self._optimal_cap, text)
         if self._s1_cap is not None and self._bpe_cap is not None:
-            ids = _NATIVE.encode_ids(self._s1_cap, self._bpe_cap, text)
+            ids = self._native.encode_ids(self._s1_cap, self._bpe_cap, text)
         else:
             ids = _encode_ids_bpe(text, self.vocab)
         if self._mode == "pair":
@@ -896,7 +1064,7 @@ class AICLTokenizer:
 
         expanded = _pair_expand_ids(ids, self._merge_base, self._num_merges)
         if self._s1_cap is not None and self._bpe_cap is not None:
-            return _NATIVE.decode_ids(self._s1_cap, self._bpe_cap, expanded)
+            return self._native.decode_ids(self._s1_cap, self._bpe_cap, expanded)
         return _decode_ids_bpe(expanded, self.vocab)
 
     def encode_batch(self, texts: list[str] | tuple[str, ...]) -> list[list[int]]:
@@ -907,7 +1075,7 @@ class AICLTokenizer:
         if self._optimal_cap is not None:
             return [self.encode(text) for text in texts]
         if self._s1_cap is not None and self._bpe_cap is not None:
-            ids_batch = _NATIVE.encode_batch(self._s1_cap, self._bpe_cap, texts)
+            ids_batch = self._native.encode_batch(self._s1_cap, self._bpe_cap, texts)
         else:
             ids_batch = [_encode_ids_bpe(t, self.vocab) for t in texts]
         if self._mode == "pair":
@@ -919,7 +1087,7 @@ class AICLTokenizer:
 
         expanded = [_pair_expand_ids(ids, self._merge_base, self._num_merges) for ids in batch]
         if self._s1_cap is not None and self._bpe_cap is not None:
-            return _NATIVE.decode_batch(self._s1_cap, self._bpe_cap, expanded)
+            return self._native.decode_batch(self._s1_cap, self._bpe_cap, expanded)
         return [_decode_ids_bpe(ids, self.vocab) for ids in expanded]
 
     def save(self, path: str | Path) -> None:

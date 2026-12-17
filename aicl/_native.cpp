@@ -1100,7 +1100,10 @@ struct BPEEngine {
         }
     }
 
-    void detokenize_to_cps(const int32_t* ids, size_t n, std::vector<uint32_t>& out_cps) const {
+    // Returns false (leaving out_cps partially filled) when an ID is outside
+    // the vocabulary's token ranges: merge range without a rule, or a code
+    // point above U+10FFFF. Callers must raise instead of dropping the ID.
+    bool detokenize_to_cps(const int32_t* ids, size_t n, std::vector<uint32_t>& out_cps) const {
         out_cps.clear();
         out_cps.reserve(n * 2 + 16);
         int32_t merge_end = merge_base + num_merges;
@@ -1114,14 +1117,15 @@ struct BPEEngine {
                     out_cps.insert(out_cps.end(), p, p + len);
                     continue;
                 }
+                return false;
             }
-            if (tid >= CP_BASE) {
-                int32_t cp = tid - CP_BASE;
-                if (cp >= 0 && cp <= 0x10FFFF) {
-                    out_cps.push_back(static_cast<uint32_t>(cp));
-                }
+            if (tid >= CP_BASE && tid - CP_BASE <= 0x10FFFF) {
+                out_cps.push_back(static_cast<uint32_t>(tid - CP_BASE));
+                continue;
             }
+            return false;
         }
+        return true;
     }
 };
 
@@ -1818,7 +1822,10 @@ static PyObject* py_detokenize_ids(PyObject*, PyObject* args) {
     Py_DECREF(seq);
 
     thread_local std::vector<uint32_t> out_cps;
-    eng->detokenize_to_cps(in_ids.data(), in_ids.size(), out_cps);
+    if (!eng->detokenize_to_cps(in_ids.data(), in_ids.size(), out_cps)) {
+        PyErr_SetString(PyExc_ValueError, "token id outside the vocabulary's ranges");
+        return nullptr;
+    }
     return cps_to_pyunicode(out_cps);
 }
 
@@ -1890,7 +1897,10 @@ static PyObject* py_decode_ids(PyObject*, PyObject* args) {
 
     thread_local std::vector<uint32_t> aicl_cps;
     thread_local std::vector<uint32_t> out_cps;
-    bpe->detokenize_to_cps(in_ids.data(), in_ids.size(), aicl_cps);
+    if (!bpe->detokenize_to_cps(in_ids.data(), in_ids.size(), aicl_cps)) {
+        PyErr_SetString(PyExc_ValueError, "token id outside the vocabulary's ranges");
+        return nullptr;
+    }
     size_t expansions = 0, literals = 0;
     s1->decode_impl(
         [&](size_t i) noexcept -> uint32_t { return aicl_cps[i]; },
@@ -1992,7 +2002,11 @@ static PyObject* py_decode_batch(PyObject*, PyObject* args) {
         PyObject* out_str = bpe->try_fast_decode_ascii(s1, in_ids.data(), in_ids.size());
         if (!out_str) {
             if (PyErr_Occurred()) { Py_DECREF(result); Py_DECREF(seq); return nullptr; }
-            bpe->detokenize_to_cps(in_ids.data(), in_ids.size(), aicl_cps);
+            if (!bpe->detokenize_to_cps(in_ids.data(), in_ids.size(), aicl_cps)) {
+                Py_DECREF(result); Py_DECREF(seq);
+                PyErr_SetString(PyExc_ValueError, "token id outside the vocabulary's ranges");
+                return nullptr;
+            }
             size_t expansions = 0, literals = 0;
             s1->decode_impl(
                 [&](size_t i) noexcept -> uint32_t { return aicl_cps[i]; },
