@@ -42,8 +42,8 @@ async def main():
     assert raw_candidate['merges'][:prefix] == raw_base['merges']
     assert len(raw_candidate['merges']) - prefix == 5000
     pairs = {(int(rule['a']), int(rule['b'])):(int(rule['rank']), int(token_id)) for token_id,rule in raw_candidate['merges'][prefix:]}
-    baseline = AICLTokenizer(baseline_path)
-    candidate = AICLTokenizer(OUT / 'vocab.json')
+    baseline = AICLTokenizer(baseline_path, mode="pair")
+    candidate = AICLTokenizer(OUT / 'vocab.json', mode="pair")
     for row in tqdm(heldout[:200], desc='Verify holdout replay', unit='chunk'):
         text = row['text']
         ids = candidate.encode(text)

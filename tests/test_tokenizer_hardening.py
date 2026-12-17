@@ -6,13 +6,16 @@ object leaked its compiled index forever, and a missing explicit vocabulary
 path returned an empty vocabulary.
 """
 
+import json
 import random
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import aicl
 from aicl import tokenizer as tokenizer_module
 from aicl.tokenizer import (
+    CODEC_VERSION,
     DEFAULT_MERGE_BASE,
     PAIR_LEVELS,
     _EXPAND_CACHE,
@@ -84,6 +87,8 @@ def _naive_train(
         "numMerges": len(merges),
         "version": "1.0",
         "maxTokenLength": max_token_length,
+        "codecVersion": CODEC_VERSION,
+        "pairLevels": PAIR_LEVELS,
     }
 
 
@@ -132,11 +137,11 @@ class InvalidIdTests(unittest.TestCase):
         ids = aicl.tokenize(encoded, vocab)
         self.assertEqual(aicl.detokenize(ids, vocab), encoded)
         # Pair IDs and code-point IDs remain decodable after encode.
-        pair_tokenizer = aicl.AICLTokenizer()
+        pair_tokenizer = aicl.AICLTokenizer(mode="pair")
         paired = pair_tokenizer.encode(source)
         self.assertEqual(pair_tokenizer.decode(paired), source)
         with mock.patch.object(tokenizer_module, "_NATIVE", None):
-            pure_python = aicl.AICLTokenizer()
+            pure_python = aicl.AICLTokenizer(mode="pair")
             self.assertFalse(pure_python.uses_native)
             self.assertEqual(pure_python.decode(paired), source)
             self.assertEqual(pure_python.encode(source), paired)
@@ -243,6 +248,32 @@ class TrainerDifferentialTests(unittest.TestCase):
         corpus = ["".join(rng.choice(alphabet) for _ in range(rng.randint(1, 40))) for _ in range(30)]
         self._assert_matches(corpus, numMerges=25, maxTokenLength=3, minFrequency=2)
 
+    def test_large_merge_budget_matches_oracle(self) -> None:
+        # Regression: counts that decrease used to leave a pair with no live
+        # heap entry, so training stopped early (and the heap churned on stale
+        # entries). A budget large enough to consume the corpus exposes it.
+        rng = random.Random(2024)
+        alphabet = "abcd"
+        corpus = ["".join(rng.choice(alphabet) for _ in range(rng.randint(20, 60))) for _ in range(40)]
+        self._assert_matches(corpus, numMerges=150, maxTokenLength=8, minFrequency=2)
+
+    def test_diverse_corpus_uses_most_of_requested_budget(self) -> None:
+        # Regression: stale heap entries used to orphan still-live pairs, so
+        # training halted far short of the requested budget. The oracle never
+        # halts early, so both the exact match and the budget floor matter.
+        rng = random.Random(7)
+        alphabet = "abcdefghij"
+        corpus = ["".join(rng.choice(alphabet) for _ in range(80)) for _ in range(50)]
+        self._assert_matches(corpus, numMerges=400, maxTokenLength=64, minFrequency=2)
+        vocab = train_tokenizer(corpus, {"numMerges": 400, "maxTokenLength": 64, "minFrequency": 2})
+        self.assertGreaterEqual(vocab["numMerges"], 300)
+
+    def test_saturated_corpus_stops_at_length_limit(self) -> None:
+        # "abab..." collapses to ~8 tokens, so the length cap ends training
+        # long before the budget; the count must not be inflated past reality.
+        vocab = train_tokenizer(["ab" * 200] * 5, {"numMerges": 300, "maxTokenLength": 64, "minFrequency": 2})
+        self.assertEqual(vocab["numMerges"], 6)
+
 
 class BenchmarkStabilityTests(unittest.TestCase):
     """Token counts must not change: the fixes only touched decode/validation."""
@@ -255,12 +286,43 @@ class BenchmarkStabilityTests(unittest.TestCase):
     }
 
     def test_pair_token_counts_unchanged(self) -> None:
-        tokenizer = aicl.AICLTokenizer()
+        tokenizer = aicl.AICLTokenizer(mode="pair")
         for text, expected in self.GOLDEN.items():
             with self.subTest(text=text[:32]):
                 ids = tokenizer.encode(text)
                 self.assertEqual(len(ids), expected)
                 self.assertEqual(tokenizer.decode(ids), text)
+
+    def test_default_mode_is_the_embeddable_bpe_mode(self) -> None:
+        # Pair IDs are arbitrarily large transport codec tokens; the default
+        # must stay inside the vocabulary's address space.
+        default = aicl.AICLTokenizer()
+        self.assertEqual(default._mode, "bpe")
+        ids = default.encode("The quick brown fox jumps over the lazy dog")
+        self.assertLess(max(ids), default._merge_base + default._num_merges + 0x110000)
+        pair_ids = aicl.AICLTokenizer(mode="pair").encode("The quick brown fox jumps over the lazy dog")
+        self.assertGreaterEqual(max(pair_ids), 20_000_000)
+
+    def test_pair_levels_mismatch_is_rejected(self) -> None:
+        vocab = dict(aicl.load_tokenizer())
+        vocab["pairLevels"] = PAIR_LEVELS - 1
+        with self.assertRaises(ValueError):
+            aicl.AICLTokenizer(vocab, mode="pair")
+        # Plain BPE does not depend on the pair layer, so it still loads.
+        self.assertEqual(aicl.AICLTokenizer(vocab, mode="bpe")._mode, "bpe")
+
+    def test_saved_vocabulary_records_codec_metadata(self) -> None:
+        import tempfile
+
+        vocab = train_tokenizer(["abab"], {"numMerges": 2})
+        self.assertEqual(vocab["codecVersion"], CODEC_VERSION)
+        self.assertEqual(vocab["pairLevels"], PAIR_LEVELS)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "vocab.json"
+            aicl.save_tokenizer(vocab, path)
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(raw["pairLevels"], PAIR_LEVELS)
+            self.assertEqual(aicl.load_tokenizer(path)["codecVersion"], CODEC_VERSION)
 
     def test_bpe_token_counts_unchanged(self) -> None:
         tokenizer = aicl.AICLTokenizer(mode="bpe")

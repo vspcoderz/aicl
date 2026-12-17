@@ -53,11 +53,44 @@ def load_baselines(path: Path | None) -> dict[str, dict[str, int]]:
     return result
 
 
+# Tokenizer names tiktoken can reproduce locally, keyed by the row label the
+# charts use.  Anything tiktoken cannot produce (LLaMA) still comes from the
+# checked-in baselines file, which is now only a fallback.
+LIVE_BASELINE_ENCODINGS = {
+    "gpt3": "p50k_base",
+    "gpt4": "cl100k_base",
+    "gpt4o": "o200k_base",
+}
+
+
+def live_baselines() -> dict[str, dict[str, int]] | None:
+    """Measure GPT baseline token counts here and now, if tiktoken is present."""
+
+    try:
+        import tiktoken
+    except ImportError:
+        return None
+    encodings = {}
+    try:
+        for label, encoding_name in LIVE_BASELINE_ENCODINGS.items():
+            encodings[label] = tiktoken.get_encoding(encoding_name)
+    except Exception:
+        return None
+    measured: dict[str, dict[str, int]] = {}
+    for name, text in BENCH:
+        row: dict[str, int] = {}
+        for label, encoding in encodings.items():
+            tokens = encoding.encode(text, disallowed_special=())
+            row[label] = len(tokens)
+        measured[str(name)] = row
+    return measured
+
+
 def measure(
     vocab: Any,
     tokenize: Any,
     baselines: Mapping[str, Mapping[str, int]],
-    mode: str = "pair",
+    mode: str = "bpe",
 ) -> list[dict[str, Any]]:
     from aicl import encode
 
@@ -281,7 +314,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--vocab", type=Path, default=ROOT / "tokenizer" / "vocab.json")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "assets")
     parser.add_argument("--baselines", type=Path, help="optional JSON with per-test GPT/LLaMA counts")
-    parser.add_argument("--mode", choices=("bpe", "optimal", "pair"), default="pair")
+    parser.add_argument("--no-live-baselines", action="store_true", help="do not measure GPT counts with tiktoken")
+    parser.add_argument("--mode", choices=("bpe", "optimal", "pair"), default="bpe")
     parser.add_argument("--no-svg", action="store_true")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args(argv)
@@ -300,7 +334,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     _load, tokenize, _detokenize = _tokenizer_api()
     vocab = _load_vocab(args.vocab)
-    rows = measure(vocab, tokenize, load_baselines(args.baselines), args.mode)
+    baselines = load_baselines(args.baselines)
+    provenance = "baselines file"
+    if not args.no_live_baselines:
+        live = live_baselines()
+        if live is not None:
+            baselines = {**baselines, **live}
+            provenance = "tiktoken (measured now)"
+        else:
+            provenance = "baselines file (tiktoken unavailable)"
+    elif baselines:
+        provenance = "baselines file"
+    rows = measure(vocab, tokenize, baselines, args.mode)
     merge_count, max_length, _version = vocab_summary(vocab)
     for row in rows:
         baseline = ", ".join(f"{key}={row[key]}" for key in ("gpt3", "gpt4", "gpt4o", "gpt5", "llama") if row[key] is not None)
@@ -309,10 +354,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             + (f" {baseline}" if baseline else " external-baselines=not-configured")
             + (f" win={row['win']}x" if row["win"] is not None else "")
         )
-    print(f"vocab {merge_count} merges maxLen={max_length}; total AICL={sum(row['aicl'] for row in rows)}")
+    print(f"vocab {merge_count} merges maxLen={max_length}; mode={args.mode}; total AICL={sum(row['aicl'] for row in rows)}")
+    print(f"baselines: {provenance}")
     if not args.no_svg:
         args.out_dir.mkdir(parents=True, exist_ok=True)
-        subtitle = f"{merge_count} merges · max {max_length} PUA/token · 8 tests · {args.mode}"
+        subtitle = f"{merge_count} merges · max {max_length} PUA/token · 8 tests · {args.mode} · {provenance}"
         (args.out_dir / "benchmark.svg").write_text(
             _bar_chart(rows, title="AICL vs GPT-4o — tokens (lower is better)", subtitle=subtitle, all_tokenizers=False),
             encoding="utf-8",

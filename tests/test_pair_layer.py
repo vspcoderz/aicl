@@ -23,7 +23,7 @@ class PairLayerTests(unittest.TestCase):
             self.assertEqual(_pair_expand_ids(paired, tok._merge_base, tok._num_merges), ids)
 
     def test_pair_mode_is_shorter_and_lossless(self) -> None:
-        pair_tok = AICLTokenizer()
+        pair_tok = AICLTokenizer(mode="pair")
         bpe_tok = AICLTokenizer(mode="bpe")
         for text in ("", "a", "hello world", "SELECT * FROM t;", "café 🚀 and \ue000 PUA"):
             with self.subTest(text=text[:24]):

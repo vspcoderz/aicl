@@ -6,6 +6,7 @@ import hashlib
 import heapq
 import json
 import marshal
+import math
 import os
 import sys
 from collections.abc import Mapping
@@ -47,6 +48,11 @@ DEFAULT_MERGE_BASE: int = 100000
 PAIR_BASE: int = 20_000_000
 PAIR_LEVELS: int = 4
 _PAIR_CP_RANGE: int = 0x110000
+
+# Stage-2 stream format version.  A vocabulary records both this and the
+# ``PAIR_LEVELS`` it was built with, because pair-token IDs are a function of
+# both: decoding with a different level count silently produces wrong text.
+CODEC_VERSION: str = "aicl-stage2-v2"
 
 # A vocabulary's merge map is immutable at runtime, so compiled indexes are
 # cached by object identity.  Mappings are unhashable (dict, MappingProxyType)
@@ -696,16 +702,42 @@ class _TrainNode:
         self.dead = False
 
 
+def _train_push(
+    pair: tuple[int, int],
+    count: int,
+    min_frequency: int,
+    heap: list[tuple[int, str, int, int]],
+) -> None:
+    """Publish the current count of *pair* to the selection heap.
+
+    Lazy invalidation only works if the newest count is always reachable: a
+    stale entry that gets popped and discarded must have a replacement, or a
+    pair that is still above ``min_frequency`` could never be selected again
+    (and the heap could empty while live pairs remain).  Entries below
+    ``min_frequency`` are never pushed, so they cannot be selected either.
+    """
+
+    if count >= min_frequency:
+        heapq.heappush(heap, (-count, f"{pair[0]}:{pair[1]}", pair[0], pair[1]))
+
+
 def _train_pair_add(
     pair: tuple[int, int],
     node: _TrainNode,
     token_lengths: Mapping[int, int],
     max_token_length: int,
+    min_frequency: int,
     pair_counts: dict[tuple[int, int], int],
     pair_occ: dict[tuple[int, int], set[_TrainNode]],
     heap: list[tuple[int, str, int, int]],
+    publish: bool = True,
 ) -> None:
-    """Count one new adjacency and index its left node, if length-legal."""
+    """Count one new adjacency and index its left node, if length-legal.
+
+    The corpus build passes ``publish=False`` and then publishes every pair
+    once: pushing per adjacency would put one heap entry per occurrence (a
+    few hundred per pair), leaving the selection loop to discard them.
+    """
 
     if token_lengths.get(pair[0], 1) + token_lengths.get(pair[1], 1) > max_token_length:
         return
@@ -716,27 +748,33 @@ def _train_pair_add(
         pair_occ[pair] = {node}
     else:
         occurrences.add(node)
-    heapq.heappush(heap, (-count, f"{pair[0]}:{pair[1]}", pair[0], pair[1]))
+    if publish:
+        _train_push(pair, count, min_frequency, heap)
 
 
 def _train_pair_drop(
     pair: tuple[int, int],
     node: _TrainNode,
+    min_frequency: int,
     pair_counts: dict[tuple[int, int], int],
     pair_occ: dict[tuple[int, int], set[_TrainNode]],
+    heap: list[tuple[int, str, int, int]],
 ) -> None:
-    """Remove one adjacency's count and index entry."""
+    """Remove one adjacency's count and index entry, republishing the count."""
 
     count = pair_counts.get(pair, 0)
     if count <= 1:
         pair_counts.pop(pair, None)
+        remaining = 0
     else:
-        pair_counts[pair] = count - 1
+        remaining = count - 1
+        pair_counts[pair] = remaining
     occurrences = pair_occ.get(pair)
     if occurrences is not None:
         occurrences.discard(node)
         if not occurrences:
             del pair_occ[pair]
+    _train_push(pair, remaining, min_frequency, heap)
 
 
 def train_tokenizer(
@@ -773,8 +811,21 @@ def train_tokenizer(
             if prev_node is not None:
                 prev_node.next = node
                 node.prev = prev_node
-                _train_pair_add((prev_node.token, node.token), prev_node, token_lengths, max_token_length, pair_counts, pair_occ, heap)
+                _train_pair_add(
+                    (prev_node.token, node.token),
+                    prev_node,
+                    token_lengths,
+                    max_token_length,
+                    min_frequency,
+                    pair_counts,
+                    pair_occ,
+                    heap,
+                    publish=False,
+                )
             prev_node = node
+    for pair, count in pair_counts.items():
+        _train_push(pair, count, min_frequency, heap)
+    heapq.heapify(heap)
 
     merges: dict[int, dict[str, int]] = {}
     rank = 0
@@ -813,18 +864,18 @@ def train_tokenizer(
             prev_node = node.prev
             after = right_node.next
             if prev_node is not None:
-                _train_pair_drop((prev_node.token, node.token), prev_node, pair_counts, pair_occ)
+                _train_pair_drop((prev_node.token, node.token), prev_node, min_frequency, pair_counts, pair_occ, heap)
             if after is not None:
-                _train_pair_drop((right_node.token, after.token), right_node, pair_counts, pair_occ)
+                _train_pair_drop((right_node.token, after.token), right_node, min_frequency, pair_counts, pair_occ, heap)
             right_node.dead = True
             node.next = after
             if after is not None:
                 after.prev = node
             node.token = merged_id
             if prev_node is not None:
-                _train_pair_add((prev_node.token, merged_id), prev_node, token_lengths, max_token_length, pair_counts, pair_occ, heap)
+                _train_pair_add((prev_node.token, merged_id), prev_node, token_lengths, max_token_length, min_frequency, pair_counts, pair_occ, heap)
             if after is not None:
-                _train_pair_add((merged_id, after.token), node, token_lengths, max_token_length, pair_counts, pair_occ, heap)
+                _train_pair_add((merged_id, after.token), node, token_lengths, max_token_length, min_frequency, pair_counts, pair_occ, heap)
 
         rank += 1
 
@@ -834,6 +885,8 @@ def train_tokenizer(
         "numMerges": len(merges),
         "version": "1.0",
         "maxTokenLength": max_token_length,
+        "codecVersion": CODEC_VERSION,
+        "pairLevels": PAIR_LEVELS,
     }
 
 
@@ -865,6 +918,10 @@ def _vocab_from_json(raw: Mapping[str, Any]) -> dict[str, Any]:
         "numMerges": raw.get("numMerges", len(merges)),
         "version": raw.get("version", "1.0"),
         "maxTokenLength": raw.get("maxTokenLength", 5),
+        # Absent in vocabularies written before the pair layer was versioned;
+        # such files were built with the current level count.
+        "codecVersion": raw.get("codecVersion", CODEC_VERSION),
+        "pairLevels": raw.get("pairLevels", PAIR_LEVELS),
     }
 
 
@@ -971,6 +1028,8 @@ def save_tokenizer(
         "version": vocab.get("version", "1.0"),
         "numMerges": vocab.get("numMerges", len(merges)),
         "maxTokenLength": vocab.get("maxTokenLength", 5),
+        "codecVersion": vocab.get("codecVersion", CODEC_VERSION),
+        "pairLevels": vocab.get("pairLevels", PAIR_LEVELS),
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -998,16 +1057,20 @@ class AICLTokenizer:
     ``decode_batch``, ``train``, ``save``) while using the native C++17 engine
     when compiled and falling back transparently to pure Python.
 
-    ``mode="pair"`` (default) applies the compositional pair-token layer on
-    top of plain BPE (``PAIR_LEVELS`` recursive pairing passes); pair IDs are
-    arithmetic and need the same vocabulary to decode. ``mode="bpe"`` is the
-    legacy plain-BPE encoding, unchanged. ``mode="optimal"`` requires the
-    native extension and minimizes token count using existing vocabulary IDs;
-    its token sequences can differ and need not be compatible with models
-    trained on the default encoder. All modes decode legacy unpaired IDs.
+    ``mode="bpe"`` (default) is plain rank-BPE over AICL symbols, whose IDs
+    stay inside the vocabulary's address space (merges plus code points), so
+    they can index a model embedding table. ``mode="pair"`` applies the
+    compositional pair-token layer on top (``PAIR_LEVELS`` recursive pairing
+    passes): it reports far fewer tokens, but its arithmetic IDs are arbitrarily
+    large (up to ~2**PAIR_LEVELS base units each) and no model can embed them —
+    it is a transport codec, not a model vocabulary, and it needs the same
+    ``PAIR_LEVELS`` to decode. ``mode="optimal"`` requires the native extension
+    and minimizes token count using existing vocabulary IDs; its token
+    sequences can differ and need not be compatible with models trained on the
+    default encoder. All modes decode legacy unpaired IDs.
     """
 
-    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None, *, mode: str = "pair") -> None:
+    def __init__(self, vocab: Mapping[str, Any] | str | Path | None = None, *, mode: str = "bpe") -> None:
         if mode not in {"bpe", "optimal", "pair"}:
             raise ValueError("mode must be 'bpe', 'optimal' or 'pair'")
         self._mode = mode
@@ -1020,6 +1083,12 @@ class AICLTokenizer:
         self._merges = self.vocab["merges"]
         self._merge_base = int(self.vocab.get("mergeBase", DEFAULT_MERGE_BASE))
         self._num_merges = int(self.vocab.get("numMerges", len(self._merges)))
+        if mode == "pair":
+            declared = int(self.vocab.get("pairLevels", PAIR_LEVELS))
+            if declared != PAIR_LEVELS:
+                raise ValueError(
+                    f"vocabulary was built for pairLevels={declared}, this build decodes pairLevels={PAIR_LEVELS}"
+                )
         self._native = _NATIVE
         self._optimal_cap = _native_optimal(self._merges) if mode == "optimal" else None
         self._s1_cap = _build_dict().get("_native") if _NATIVE is not None else None
@@ -1028,6 +1097,20 @@ class AICLTokenizer:
             if _NATIVE is not None
             else None
         )
+
+    @property
+    def vocab_address_bits(self) -> float:
+        """Bits needed to address every token ID this mode can emit.
+
+        BPE/optimal stay inside the vocabulary range; pair mode addresses the
+        whole compositional block space, which is what a consumer must be able
+        to name in order to treat a pair token as one symbol.
+        """
+
+        if self._mode == "pair":
+            _spaces, bases = _pair_spaces(self._num_merges, self._merge_base)
+            return math.log2(bases[PAIR_LEVELS + 1])
+        return math.log2(self._merge_base + self._num_merges + _PAIR_CP_RANGE)
 
     @property
     def vocab_size(self) -> int:

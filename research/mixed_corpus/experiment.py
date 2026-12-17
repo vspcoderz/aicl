@@ -36,7 +36,7 @@ async def main():
     assert train and all(source_eval.values())
     baseline_file = ROOT / 'aicl/data/vocab.json'
     raw = json.loads(baseline_file.read_text())
-    baseline = AICLTokenizer(baseline_file)
+    baseline = AICLTokenizer(baseline_file, mode="pair")
     assert baseline.uses_native
     old = raw['merges']
     prefix = len(old)
@@ -66,14 +66,14 @@ async def main():
     raw['version'] = '1.2-mixed-corpus'
     vocab = OUT / f'vocab{suffix}.json'
     vocab.write_text(json.dumps(raw, ensure_ascii=False, separators=(',', ':')) + '\n')
-    candidate = AICLTokenizer(vocab)
+    candidate = AICLTokenizer(vocab, mode="pair")
     pairs = {(int(r['a']), int(r['b'])):(int(r['rank']), int(tid)) for tid, r in old[prefix:]}
     for text in tqdm(train[:100], desc='Verify appended merge replay', unit='chunk'):
         ids = candidate.encode(text)
         assert ids == suffix_encode(baseline.encode(text), pairs)
         assert candidate.decode(ids) == text
     assert json.loads(baseline_file.read_text())['merges'] == old[:prefix]
-    vocabularies = {'candidate':candidate, 'baseline':baseline, 'pilot':AICLTokenizer(ROOT / 'research/corpus_pilot/pilot_vocab.json')}
+    vocabularies = {'candidate':candidate, 'baseline':baseline, 'pilot':AICLTokenizer(ROOT / 'research/corpus_pilot/pilot_vocab.json', mode="pair")}
     if args.smoke:
         source_eval = {name:values[:3] for name, values in source_eval.items()}
         book_eval = book_eval[:3]

@@ -34,8 +34,8 @@ async def main():
         holdout.update(grams(row["text"]))
     for row in tqdm((r for r in corpus if r["split"] == "train"), desc="Check train overlap"):
         assert not (grams(row["text"]) & holdout)
-    baseline = AICLTokenizer(ROOT / "aicl/data/vocab.json")
-    candidate = AICLTokenizer(OUT / "pilot_vocab.json")
+    baseline = AICLTokenizer(ROOT / "aicl/data/vocab.json", mode="pair")
+    candidate = AICLTokenizer(OUT / "pilot_vocab.json", mode="pair")
     pairs = {(r["a"], r["b"]): (r["rank"], tid) for tid, r in suffix}
     test = [r["text"] for r in corpus if r["split"] == "test"][:200]
     assert test

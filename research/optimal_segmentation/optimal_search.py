@@ -103,7 +103,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
-    baseline = AICLTokenizer(VOCAB)
+    baseline = AICLTokenizer(VOCAB, mode="pair")
     optimal = OptimalTokenizer(baseline)
     startup = time.perf_counter() - START
     print(f"Cold startup (imports + vocabulary + index): {startup:.3f} s", flush=True)

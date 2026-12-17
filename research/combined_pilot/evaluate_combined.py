@@ -71,8 +71,8 @@ def main():
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--no-record", action="store_true", help="do not append campaign rows")
     args = parser.parse_args()
-    pilot_bpe = AICLTokenizer(PILOT)
-    base_bpe = AICLTokenizer(BASE)
+    pilot_bpe = AICLTokenizer(PILOT, mode="pair")
+    base_bpe = AICLTokenizer(BASE, mode="pair")
     combined = OptimalTokenizer(pilot_bpe)
     base_dp = OptimalTokenizer(base_bpe)
     startup = time.perf_counter() - START

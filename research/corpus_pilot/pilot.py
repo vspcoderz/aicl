@@ -53,7 +53,7 @@ async def main():
         raise ValueError("No training documents")
     baseline_file = ROOT / "aicl/data/vocab.json"
     raw = json.loads(baseline_file.read_text(encoding="utf-8"))
-    baseline = AICLTokenizer(baseline_file)
+    baseline = AICLTokenizer(baseline_file, mode="pair")
     if not baseline.uses_native:
         raise RuntimeError("Native runtime is required for this pilot")
     old = raw["merges"]
@@ -93,7 +93,7 @@ async def main():
     temp_path = vocab_path.with_suffix(".tmp")
     temp_path.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     temp_path.replace(vocab_path)
-    candidate = AICLTokenizer(vocab_path)
+    candidate = AICLTokenizer(vocab_path, mode="pair")
     pairs = {(int(r["a"]), int(r["b"])): (int(r["rank"]), int(tid)) for tid, r in old[-len(chosen):]}
     for text in tqdm(train[:100], desc="Verify suffix replay", unit="paragraph"):
         baseline_ids = baseline.encode(text)

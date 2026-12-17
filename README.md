@@ -2,12 +2,12 @@
 
 # ◈ AICL — AI Compression Language
 
-**A lossless text tokenizer that beats GPT-4o on every domain — English, code, SQL, markdown, ALL-CAPS, even text it has never seen. On a 3,405-chunk unseen benchmark it uses 94.5% fewer tokens than GPT-4o.**
+**A lossless two-stage tokenizer for code and text: a 51k-pattern dictionary over Unicode PUA symbols, then BPE over those symbols. In its default mode it uses ~24% fewer tokens than GPT-4o on the same text — fewer, wider symbols, not free compression. This README reports the measured numbers, including the ones that argue against the project.**
 
-[![Tests](https://img.shields.io/badge/tests-38%2F40_passing-brightgreen)](#-test-suite)
 [![License](https://img.shields.io/badge/license-MIT-black)](#license)
-[![Vocab](https://img.shields.io/badge/vocab-187,565_rules-blue)](#-how-it-works)
-[![Pages](https://img.shields.io/badge/playground-live_on_GitHub_Pages-8A2BE2)](https://vspcoderz.github.io/aicl/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Vocab](https://img.shields.io/badge/vocab-187%2C565_rules-blue)](#stage-2--bpe-over-pua-symbols)
+[![Playground](https://img.shields.io/badge/playground-live_on_GitHub_Pages-8A2BE2)](https://vspcoderz.github.io/aicl/)
 
 **[▶ Open the live playground](https://vspcoderz.github.io/aicl/)** — runs 100% in your browser, nothing leaves your machine.
 
@@ -15,49 +15,75 @@
 
 ---
 
-<div align="center">
-  <img src="assets/benchmark.png" width="820" alt="AICL vs GPT-4o — tokens lower is better, 8 tests"/>
-</div>
+## TL;DR — measured, not asserted
 
-<div align="center">
-  <img src="assets/benchmark-all.png" width="820" alt="AICL vs GPT-3/4/4o/5 + LLaMA 2 + AICL"/>
-</div>
+Evaluated on the repo's held-out probe set (600 chunks, ~121k chars, `scripts/unseen_eval.json`), every tokenizer measured the same way. `bits/char` is vocabulary-size independent: cross-entropy of the held-out text under a unigram model fit on training text, with uniform backoff over each tokenizer's address space (lower is better).
 
----
+| Tokenizer | tokens | chars/token | address bits/symbol | **bits/char** | lzma bits/char |
+|---|---:|---:|---:|---:|---:|
+| GPT-4o `o200k_base` | 24,769 | 4.87 | 17.6 | **3.235** | **2.471** |
+| GPT-4 `cl100k_base` | 25,023 | 4.82 | 16.6 | **3.120** | **2.427** |
+| AICL `bpe` (default, shipped vocab) | 18,761 | 6.43 | 20.4 | 3.289 | 2.588 |
+| AICL `pair` (codec mode) | 1,173 | 102.92 | 325.0 | 3.167 | 3.236 |
+| AICL dictionary+BPE, 1,149 merges (ablation) | 34,566 | 3.49 | 20.2 | 5.014 | 2.841 |
+| Plain BPE, 1,149 merges, no dictionary (ablation) | 38,179 | 3.16 | 20.2 | 4.044 | 2.533 |
+| `lzma` on raw bytes (baseline) | – | – | 8.0 | – | 2.898 |
 
-## 📊 Benchmarks
+What this says:
 
-### vs GPT-4o (`o200k_base`) — tokens, lower is better · `uv run python scripts/benchmark.py`
+- **AICL uses 24% fewer tokens than GPT-4o (18,761 vs 24,769) and is not more informative.** Its symbol space is 20.4 bits wide versus 17.6, and on both honest measures it is slightly *worse* than GPT-4o (3.289 vs 3.235 unigram; 2.588 vs 2.471 lzma). Most of a "fewer tokens" win at this vocabulary size is arithmetic, not compression.
+- **`mode="pair"` is a transport codec, not a model vocabulary.** It reports 21× fewer tokens than GPT-4o, but its information rate is ~equal to GPT-4o (3.167) and its `lzma` stream is the *worst* of every arm measured — worse than compressing raw bytes (3.236 vs 2.898). Fewer, wider symbols; nothing gained. Its IDs are also unbounded (~2³²⁵-symbol space), so no embedding table can address them.
+- **The Stage-1 dictionary reduces token count but not information.** Matched at the same corpus, settings and merge budget (1,149 merges), the dictionary cuts tokens 9.5% (38,179 → 34,566) while making both information measures *worse* (4.044 → 5.014 unigram; 2.533 → 2.841 lzma). A larger symbol inventory costs predictability: dictionary symbols are rare on held-out text, so a model must pay for symbols it has barely seen. That is the honest verdict on the design's core idea.
+- **No model-level evidence exists yet.** Everything above is a tokenizer-level measurement. Whether AICL tokens help a *model* at equal compute is untested ([what's missing](#-what-is-not-established)); it needs a GPU and a matched training run.
 
-| Test | Raw | GPT-4o | AICL pair (default) | Win |
-|---|---:|---:|---:|---:|
-| **API response** | 193 | 73 | **2** | **36.50×** |
-| **Code const/let** | 140 | 36 | **1** | **36.00×** |
-| **SQL** | 272 | 73 | **2** | **36.50×** |
-| **Paths/URLs** | 235 | 72 | **2** | **36.00×** |
-| **Markdown** | 169 | 43 | **2** | **21.50×** |
-| **Shell** | 258 | 83 | **3** | **27.67×** |
-| **Common English** | 154 | 32 | **1** | **32.00×** |
-| **Prompt** | 61 | 15 | **1** | **15.00×** |
-| **Total** | 1482 | 427 | **14** | **30.50×** |
+Reproduce all of it:
 
-> Default encoding is the pair-composed mode (see [How It Works](#-how-it-works)): plain BPE alone totals 166 tokens on this set (2.57× vs GPT-4o). Every result is lossless — `decode(encode(x)) === x`. Regenerate the charts with `uv run python scripts/benchmark.py --baselines scripts/benchmark_baselines.json`.
-
-### 🎯 Larger evaluation (GPT-4o `o200k_base`)
-
-With `tiktoken` installed, `python scripts/benchmark_compression.py` (pair mode is the default) compares each text independently against GPT-4o and verifies exact round trips:
-
-| Eval set | GPT-4o tokens | AICL pair tokens | vs GPT-4o | Fewer |
-|---|---:|---:|---:|---:|
-| BENCH-8 | 427 | 14 | **30.50×** | 96.7% |
-| HELDOUT-55 | 1,703 | 104 | **16.38×** | 93.9% |
-| UNSEEN-600 (150/domain) | 24,703 | 1,420 | **17.40×** | 94.3% |
-
-The large benchmark additionally tokenizes 3,405 unseen chunks (~5.95M chars) harvested from local skills, prompts, books, Python stdlib, system docs, and randomly sampled TypeScript/Rust/Java/Markdown files (`python scripts/benchmark_large.py`, results in `scripts/large_benchmark_results.json`): **1,480,450 GPT-4o tokens vs 81,275 AICL pair tokens — 18.22×, 94.5% fewer**, with per-category ratios from 15.8× (Java) to 21.1× (code). Plain BPE (`--mode bpe`) reaches 1.33× on UNSEEN-600 and 2.57× on BENCH-8 for reference. These sets have guided development and are validation, not a pristine final test; the pair layer needs no phrase memorization, so its factor transfers to any text in these domains.
+```bash
+uv run python scripts/ablation_matched_vocab.py --self-check
+# arms were trained on a CPU box over corpus/raw_train.txt (2000-char chunks):
+uv run python scripts/ablation_matched_vocab.py train --arm plain      --merges 1149 --out /tmp/plain.json
+uv run python scripts/ablation_matched_vocab.py train --arm dictionary --merges 1149 --out /tmp/dict.json
+uv run python scripts/ablation_matched_vocab.py eval --plain /tmp/plain.json --dictionary /tmp/dict.json
+```
 
 ---
 
-## 🚀 Quick Start
+## Benchmark: GPT-4o vs AICL, default (`bpe`) mode
+
+`uv run python scripts/benchmark.py` — GPT counts are **measured live with `tiktoken`** in your environment, not read from a checked-in file (a fallback file is used only if `tiktoken` is absent, and LLaMA rows are unsupported live).
+
+<div align="center">
+  <img src="assets/benchmark.svg" width="820" alt="AICL vs GPT-4o — tokens, lower is better, 8 tests"/>
+</div>
+
+| Test | Raw chars | GPT-4o | AICL `bpe` | Ratio |
+|---|---:|---:|---:|---:|
+| API response | 193 | 73 | 21 | 3.48× |
+| Code (const/let) | 140 | 36 | 12 | 3.00× |
+| SQL | 272 | 73 | 28 | 2.61× |
+| Paths/URLs | 235 | 72 | 28 | 2.57× |
+| Markdown | 169 | 43 | 18 | 2.39× |
+| Shell | 258 | 83 | 37 | 2.24× |
+| Common English | 154 | 32 | 15 | 2.13× |
+| Prompt | 61 | 15 | 7 | 2.14× |
+| **Total** | **1,482** | **427** | **166** | **2.57×** |
+
+`mode="pair"` totals 14 tokens on this same set (30.5×) — see the TL;DR for why that number is not a compression result. Every result is lossless (`decode(encode(x)) == x`); round-trip failures are asserted to be zero in the eval scripts.
+
+### Larger stored run (3,405 chunks, 5.95M chars)
+
+`python scripts/benchmark_large.py` (results in `scripts/large_benchmark_results.json`; the corpus is harvested from this machine's own skills/prompts/books/stdlib/docs, `seed=42`, 2000-char chunks):
+
+| Mode | tokens | vs GPT-4o o200k (1,480,450) |
+|---|---:|---:|
+| AICL `bpe` | 1,275,209 | 1.16× fewer |
+| AICL `pair` | 81,275 | 18.22× fewer |
+
+Provenance honestly stated: this is a **self-generated, self-graded** probe set with baselines recorded in the bundled JSON, not an external replication. Treat the `bpe` row as the tokenizer claim and the `pair` row as a symbol-count artifact.
+
+---
+
+## Quick Start
 
 ```bash
 git clone https://github.com/vspcoderz/aicl && cd aicl
@@ -67,21 +93,17 @@ uv sync
 uv run python -m aicl encode "the quick brown fox jumps over the lazy dog"
 uv run python -m aicl decode "<AICL output>"
 uv run python -m aicl stats "SELECT * FROM users WHERE id = 42"
-uv run python -m aicl tok "SELECT * FROM users WHERE id = 42"        # pair tokens (default)
-uv run python -m aicl tok --compare "SELECT * FROM users WHERE id = 42"  # BPE vs optimal vs pair
+uv run python -m aicl tok "SELECT * FROM users WHERE id = 42"              # default: BPE tokens
+uv run python -m aicl tok --compare "SELECT * FROM users WHERE id = 42"    # BPE vs optimal vs pair
 
-# Local playgrounds (Python server)
-uv run python playground/server.py  # → http://127.0.0.1:8787
-#   Classic playground  http://127.0.0.1:8787/playground/
-#   Token Lab           http://127.0.0.1:8787/token/
+# Local playground (Python server)
+uv run python playground/server.py   # → http://127.0.0.1:8787
 
-# Tests & benchmarks (tiktoken needed only for GPT comparisons)
+# Tests, corpus round trips, benchmarks
 uv run python -m unittest discover -s tests -v
 uv run python test_corpus.py
-uv run python scripts/benchmark.py --baselines scripts/benchmark_baselines.json
-uv run python scripts/benchmark_compression.py
-uv run python scripts/benchmark_large.py
-uv run python scripts/eval_all.py
+uv run python scripts/benchmark.py                 # live tiktoken baselines
+uv run python scripts/ablation_matched_vocab.py eval --plain /tmp/plain.json --dictionary /tmp/dict.json
 ```
 
 ### As a library
@@ -89,181 +111,140 @@ uv run python scripts/eval_all.py
 ```python
 from aicl import AICLTokenizer, decode, encode, detokenize, load_tokenizer, tokenize
 
-# High-level tokenizer API (uses C++17 native engine when compiled)
-tok = AICLTokenizer()
+tok = AICLTokenizer()                    # mode="bpe" — embeddable IDs (default)
 ids = tok.encode("SELECT * FROM users WHERE id = 42")
 assert tok.decode(ids) == "SELECT * FROM users WHERE id = 42"
-batch_ids = tok.encode_batch(["hello world", "SELECT * FROM users"])
+batch = tok.encode_batch(["hello world", "SELECT * FROM users"])
 
-# Low-level Stage 1 + Stage 2 API (100% backwards-compatible)
+# Low-level Stage 1 + Stage 2 API
 aicl = encode("SELECT * FROM users WHERE id = 42")
 vocab = load_tokenizer()
 tokens = tokenize(aicl["output"], vocab)
-
-assert decode(aicl["output"])["output"] == "SELECT * FROM users WHERE id = 42"
 assert detokenize(tokens, vocab) == aicl["output"]
+assert decode(aicl["output"])["output"] == "SELECT * FROM users WHERE id = 42"
 ```
 
-Build the optional C++17 native accelerator (`aicl._native`, falls back automatically to pure Python if not compiled):
+Build the optional C++17 accelerator (falls back to pure Python automatically):
 
 ```bash
 python setup.py build_ext --inplace
 ```
 
-`AICLTokenizer` has three modes:
+#### Modes
+
+| Mode | IDs | Use it for | Notes |
+|---|---|---|---|
+| `bpe` **(default)** | inside the vocabulary range (≤ ~10⁶, 20.4 bits) | anything that embeds tokens | plain rank-BPE over AICL symbols; the only mode a model can train on |
+| `pair` | compositional integers, up to ~2³²⁵ | transport / storage experiments | 16-unit composition; **cannot** address an embedding table; needs the same `PAIR_LEVELS` to decode |
+| `optimal` | inside the vocabulary range | minimizing tokens with the native ext | shortest-path segmentation; token sequences differ from `bpe` |
+
+Decoding is strict: IDs outside the vocabulary's ranges raise `ValueError` instead of silently decoding to garbage. Vocabularies record `codecVersion` and `pairLevels`; loading a pair-mode vocabulary built for a different level count raises rather than corrupting text.
+
+### Training
 
 ```python
-pair = AICLTokenizer()                  # default: recursive pair-composed tokens
-bpe = AICLTokenizer(mode="bpe")         # legacy plain BPE IDs, unchanged
-optimal = AICLTokenizer(mode="optimal") # shortest-path segmentation (native ext)
+from aicl.trainer import train_bpe          # GPU/vectorized trainer (optional)
+from aicl.tokenizer import train_tokenizer  # dependency-free reference trainer
+
+vocab = train_tokenizer(aicl_lines, {"numMerges": 32768, "maxTokenLength": 14, "minFrequency": 2})
 ```
 
-- **Pair (default)** pairs adjacent BPE units arithmetically over
-  `PAIR_LEVELS` (4) recursive passes — see Stage 2b below. It is exact and
-  deterministic, works in pure Python, and decodes plain BPE ID streams too.
-  Pair IDs are compositional integers (deep levels exceed 64 bits), so a
-  downstream model must handle them as composed tokens rather than a fixed
-  embedding table; use `mode="bpe"` if your model was trained on plain BPE IDs.
-- **Optimal** requires the native extension, chooses different token IDs than
-  BPE, and has additional index initialization and memory costs. Validate
-  compatibility before using it with a model trained on another mode.
-- Always decode with the same vocabulary (and mode family) used to encode.
-  The packaged book-and-code vocabulary extends v1.2 without changing its
-  existing rules or IDs; construction details are in
-  `research/union_corpus/README.md`.
-
-### GPU-Accelerated & Indexed-CPU Training (`aicl.trainer`)
-
-```python
-from aicl.trainer import train_bpe
-
-vocab = train_bpe(
-    aicl_lines,
-    num_merges=32768,
-    max_token_length=14,
-    alias_trailing_space=True,
-    extended_aliases=True,   # optional punctuation aliases
-    device="auto",           # uses CUDA/MPS via PyTorch when available, else indexed CPU
-    batch_merges=16,         # non-conflicting merges per GPU pass
-    checkpoint_path="data/vocab_wip.json",
-    checkpoint_every=2000,
-)
-vocab.save("tokenizer/vocab.json")
-```
-
-Or from the CLI:
-
-```bash
-python -m aicl.trainer corpus/bpe_train_blend.txt --device auto --alias-trailing-space --num-merges 32768 --out tokenizer/vocab.json
-```
-
-The Python package is the canonical implementation. The static browser demo
-keeps a small checked-in JavaScript port because browsers cannot execute Python;
-its output is covered by the same golden vocabulary contract.
-
-## 🧪 Tests
-
-```bash
-uv run python -m unittest discover -s tests -v  # 40 tests (2 GPU-trainer tests need optional torch)
-uv run python test_corpus.py                     # domain round trips
-```
-
-No training is part of the test suite. Trainer code is only compiled/imported;
-runtime tests use the shipped vocabulary or hand-authored merge fixtures.
+The reference trainer is incremental (pair counts and occurrence indexes updated in place): on a 62 KB corpus with 4,096 merges it runs **30.2 s → 0.41 s** versus the previous full-corpus recount, with byte-identical merges. That equivalence is enforced by a differential test against the historical algorithm (`tests/test_tokenizer_hardening.py`).
 
 ---
 
-## 🧠 How It Works
+## How It Works
 
-Two stages plus pair composition, all lossless:
+Three lossless stages. Stage 1 is a dictionary; Stage 2 is BPE over the dictionary's symbols; Stage 2b is an optional compositional codec.
 
-### Stage 1 — Dictionary Encoder (Unicode PUA)
+### Stage 1 — dictionary encoder (Unicode PUA)
 
-Maps patterns → single Private Use Area symbols via a trie with greedy longest-match:
+Greedy longest-match trie over ~51k patterns, each mapping to one Private Use Area code point:
 
-- **96k word symbols** — 48.7k English words **+ 47.3k uppercase variants** (`hello` → `hello`-symbol, `HELLO` → `HELLO`-symbol), so capitalized and ALL-CAPS text costs the same as lowercase
-- **2k code patterns** — `console.log(`, `SELECT *`, `=>`, …
-- **1.1k symbols & runs** — markdown (`##`, `**`), whitespace runs (2–16 spaces), box-drawing (`─`, `│`, `┌`)
+- **word symbols** — English words plus uppercase variants, so `HELLO` costs the same as `hello`
+- **code patterns** — `console.log(`, `SELECT *`, `=>`, …
+- **symbols and runs** — markdown, whitespace runs, box-drawing
 - **18 modifiers** — `MOD_CAPS`, `MOD_ALLCAPS`, trailing punctuation, leading brackets
+- **fragments** for out-of-vocabulary lowercase words (`tion`, `ing`, …) — never longer than the raw text
 
-Unseen words fall back to sub-word fragments (`tion`, `ing`, `th`, …) — never bigger than the raw text.
+Measured effect: 2.18× fewer *characters* on `test_corpus.py`, and 9.5% fewer tokens at matched vocabulary (see the TL;DR) — with a measured *cost* in information rate, which is why the ablation above is in this README rather than a footnote.
 
 ### Stage 2 — BPE over PUA symbols
 
-Custom byte-pair-encoding **on PUA ids, not English characters**. The packaged vocabulary (187,565 rules: the v1.2 book-plus-mixed union, see `research/union_corpus/README.md`) contains:
+187,565 rules in the shipped vocabulary, of which:
 
-- **84,530 alias rules** — (symbol, trailing-form) pairs fused deterministically first, so a known word followed by a space or trailing punctuation is one token
-- **103,035 learned merges** — frequent collocations chained on top of the alias tokens, in rank order
-- `maxTokenLength: 14` at the BPE level → one BPE token can carry 60+ raw characters
+- **84,530 alias rules** — (symbol + trailing form) pairs fused deterministically first, so a known word followed by a space or punctuation is one token
+- **103,035 learned merges** — frequent collocations chained on top, in rank order
 
-The alias mechanism is the key to generalization at this stage: learned merges spend their budget on collocations instead of re-learning word boundaries.
+`maxTokenLength: 14` at the BPE level. Note from the ablation work: on 2.5 MB of raw text the same trainer saturates at ~1,150–1,550 merges, because merge depth is bounded by corpus size, sequence length and `minFrequency`. The shipped vocabulary's 103k learned merges therefore lean on the alias mechanism and a larger blend corpus, not on raw-text BPE headroom.
 
-### Stage 2b — Recursive pair composition (default)
+### Stage 2b — recursive pair composition (opt-in codec)
 
-Plain BPE can only merge pairs it memorized during training, so novel word pairs stay split. The pair layer removes that ceiling compositionally: adjacent units are paired arithmetically (`PAIR_BASE + a·stride + b` over cumulative unit-index spaces) for `PAIR_LEVELS = 4` passes, so one token can encode up to 16 ordinary BPE tokens — any adjacent pair, seen or unseen. Decoding is the exact recursive inverse and needs the same vocabulary. Trade-off: deep-level IDs are large integers, not a stored vocabulary (see the mode notes under [As a library](#as-a-library)); `mode="bpe"` keeps the legacy IDs bit-for-bit.
+Adjacent units are paired arithmetically (`PAIR_BASE + a·stride + b` over cumulative unit-index spaces) for `PAIR_LEVELS = 4` passes, so one symbol can address up to 16 ordinary tokens. Decoding is the exact recursive inverse. This is where the project's headline claim came from, and the measurement above explains why it no longer is the default: it changes the *shape* of the token stream (fewer, wider symbols) without improving the information rate, and its IDs cannot be embedded.
 
 ---
 
-## 🎮 Playground
+## What Is *Not* Established
+
+Stated plainly, because the previous README asserted these as fact:
+
+1. **No model-level result.** No trained model, no perplexity, no downstream task, no compute-matched comparison. "Beats GPT-4o" was a token-count claim; token count alone is a gameable axis.
+2. **No external benchmark.** Every corpus and baseline in this repo was produced here; the 8-test set and the 3,405-chunk set are self-generated. Treat them as development probes.
+3. **The dictionary is not shown to pay off.** At matched vocabulary it produces fewer but *less* predictable tokens (TL;DR, row 5 vs 6). Demonstrating otherwise needs a model experiment, not a count.
+4. **Vocabulary-size effects are not controlled in the shipped comparison.** AICL ships ~1.3M addressable symbols versus o200k's 200k; the 24% token reduction is largely explained by that (20.4 vs 17.6 bits per symbol).
+5. **Pair mode has no deployment path** for language models: unbounded IDs, no embeddable vocabulary, `> 2⁵³` IDs not representable in JavaScript without BigInt.
+
+The experiment that would settle (3) and (1): train the same small model (~50–100M params) on matched *token budgets* using (a) o200k, (b) AICL `bpe`, (c) a same-size BPE trained without the dictionary, then compare loss per FLOP and one downstream task. This needs a GPU; the CPU box used for the ablation above cannot produce that evidence.
+
+---
+
+## Tests
+
+```bash
+uv run python -m unittest discover -s tests -v   # 66 tests (2 GPU-trainer tests need optional torch)
+uv run python test_corpus.py                     # domain round trips, checks zero loss
+```
+
+Coverage includes full-pipeline round trips, native/Python parity, native-vs-reference optimal segmentation, invalid-ID rejection, cache bounds, vocabulary metadata, and the trainer differential test. **No training runs as part of the suite**; the trainer tests use hand-authored fixtures.
+
+## Playground
 
 | | |
 |---|---|
-| **[Live on GitHub Pages](https://vspcoderz.github.io/aicl/)** | 100% client-side JavaScript demo; uses the same dictionary/vocab schemas as Python |
-| **Local classic (`uv run python playground/server.py` → `/playground/`)** | Python server with token heatmap, pipeline views, and GPT comparisons (pair headline) |
-| **Local Token Lab (`/token/`)** | Minimal tester: Pair/BPE/Optimal switch, GPT o200k/cl100k bars, token inspector with copyable IDs |
+| **[Live on GitHub Pages](https://vspcoderz.github.io/aicl/)** | client-side JavaScript demo, same dictionary/vocabulary schemas |
+| **Local (`uv run python playground/server.py`)** | token heatmap, pipeline views, GPT comparisons |
+| **Token Lab (`/token/`)** | Pair/BPE/Optimal switch, GPT o200k/cl100k bars, token inspector |
 
-Both versions show per-token colors inside the input box as you type. The
-browser implementation is intentionally isolated in `docs/aicl.js`; Python is
-the canonical runtime.
+The browser port in `docs/aicl.js` is deliberately isolated; Python is the canonical runtime.
 
-<details>
-<summary><b>Run the Pages demo from this repo</b></summary>
-
-GitHub Pages serves this repo's `/docs` folder. The checked-in browser port
-loads `docs/dict/*.json` and `docs/tokenizer/vocab.json` directly; regenerate
-the copied assets with:
-
-```bash
-uv run python scripts/build_docs.py
-```
-
-</details>
-
----
-
-## 📁 Layout
+## Layout
 
 ```
-aicl/              canonical Python runtime, CLI, and packaged data
-dict/              source dictionary JSON (generator input/output)
+aicl/              canonical Python runtime, CLI, packaged data
+dict/              source dictionary JSON
 tokenizer/         source vocabulary JSON (packaged into the wheel)
-corpus/            local corpus fixtures and historical training inputs
-data/corpus_banks/ versioned Python corpus-builder inputs
-scripts/           Python trainers, corpus builders, evals, and benchmarks
-                   (incl. benchmark_large.py + benchmark_baselines.json)
+corpus/            local corpus fixtures used by the ablation
+data/corpus_banks/ versioned corpus-builder inputs
+scripts/           trainers, corpus builders, evals, benchmarks
+                   ablation_matched_vocab.py  ← matched-vocabulary A/B harness
+                   benchmark.py               ← live-tiktoken 8-test benchmark
 playground/        Python server + browser client
-playground/token/  Token Lab — simple live tokenizer tester
 docs/              static browser client and copied data
-assets/            benchmark charts (SVG/PNG)
-tests/             Python unit, parity, and performance coverage
+assets/            benchmark charts (SVG, regenerated by scripts/benchmark.py)
+tests/             unit, parity, performance and hardening coverage
 ```
 
-## 🔧 Retraining
+## Retraining
 
-Training code is Python and lives under `scripts/`, but the development machine
-must not execute it. Run large corpus preparation or tokenizer training on a
-separate machine with the generated data, then copy the resulting vocabulary
-back into `tokenizer/vocab.json`.
+Training code lives under `scripts/` and `aicl/trainer.py`. Large corpus preparation and vocabulary training are intended for a separate machine; copy the resulting vocabulary back to `tokenizer/vocab.json`.
 
 ```bash
-# Run elsewhere; not part of local verification:
 uv run python scripts/train_fast.py --help
-uv run python scripts/train_resilient.py --help
-uv run python scripts/eval_all.py
+uv run python scripts/retrain_final.py --help
+uv run python scripts/ablation_matched_vocab.py train --arm dictionary --merges 32768 --out /tmp/dict.json
 ```
 
-The trainer fuses alias pairs/triples before learning, translates synthetic ids
-to runtime ids, and supports checkpoint/resume behavior.
+Vocabularies are written with `codecVersion` and `pairLevels` so a future format change cannot silently decode older streams into wrong text.
 
 ## 📜 License
 

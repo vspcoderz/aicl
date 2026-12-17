@@ -42,7 +42,7 @@ class NativeAndModuleTests(unittest.TestCase):
                 self.assertEqual(decode_ids(s2, tok.vocab), text)
 
     def test_pair_mode_roundtrip_and_legacy_decode(self) -> None:
-        pair_tok = AICLTokenizer()  # default mode="pair"
+        pair_tok = AICLTokenizer(mode="pair")
         bpe_tok = AICLTokenizer(mode="bpe")
         samples = [
             "",

@@ -397,7 +397,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     include_random = wanted is None or "random" in wanted
     categories = select_categories(pools, cap, rng, include_random)
 
-    pair_tok = AICLTokenizer()
+    pair_tok = AICLTokenizer(mode="pair")
     bpe_tok = AICLTokenizer(mode="bpe") if args.include_bpe else None
     gpt_encodings = {
         "gpt_o200k": tiktoken.get_encoding("o200k_base"),
